@@ -4,7 +4,9 @@
 
 `ios-full-cycle-development` объединяет подготовку существующего iOS-проекта, разработку на Swift и SwiftUI и проверку результата в Codex и Claude Code. Выберите `ios-change` для задачи целиком или вызовите любой из 11 навыков напрямую. Для исправления ошибки в логике доступ к Figma не нужен.
 
-[Скачать практическое руководство (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.1.0/best-practices.ru.html) · [Исходный файл](docs/best-practices.ru.html)
+[Скачать практическое руководство (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.1.0/best-practices.ru.html) · [English](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.1.0/best-practices.html) · [Исходный файл](docs/best-practices.ru.html)
+
+Каждый файл работает без интернета. При переключении языка сохраняются выбранный сценарий, клиент, данные в полях и отметки в чек-листе.
 
 ## Установка плагина
 

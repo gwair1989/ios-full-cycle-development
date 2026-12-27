@@ -4,7 +4,9 @@
 
 `ios-full-cycle-development` brings 11 skills to Codex and Claude Code for working on existing Swift and SwiftUI apps. Use `ios-change` to take a feature or bug fix from requirements through verification, or call any skill directly. You can fix a logic bug or build a screen from written requirements without Figma.
 
-[Download the interactive HTML guide in Russian](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.1.0/best-practices.ru.html) · [Source file](docs/best-practices.ru.html)
+[Download the interactive HTML guide](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.1.0/best-practices.html) · [Русский](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.1.0/best-practices.ru.html) · [Source file](docs/best-practices.html)
+
+Each file works offline. Switch between English and Russian without losing your selected prompt, client, form entries or review checklist.
 
 ## Install the plugin
 
