@@ -1,0 +1,4 @@
+interface:
+  display_name: "Figma Full Cycle"
+  short_description: "Figma frame → a feature built to the project's conventions"
+  default_prompt: "Use $figma-full-cycle to implement this Figma flow in SwiftUI with Xcode 27.3+ and verify it using the project's existing requirements and checks."

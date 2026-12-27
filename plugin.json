@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ios-full-cycle-development",
+  "version": "0.1.0",
+  "description": "Prepare Swift projects, deliver and resume iOS changes with or without Figma, and check implementation, layout and tests. Eleven independently callable skills.",
+  "author": {
+    "name": "gwair1989",
+    "url": "https://github.com/gwair1989"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prepare iOS Tests"
+  short_description: "Diagnose slow checks or install the test regime"
+  default_prompt: "Use $prepare-ios-tests to install the test regime in this iOS project: check levels, time budgets and rules on what a test may be."

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "checkout-ready-light",
+    "before": {
+      "file": "before.png",
+      "build": "base-build",
+      "capture_method": "simctl",
+      "screen": "checkout",
+      "state": "ready",
+      "device": "iPhone 16",
+      "ios": "18.5",
+      "orientation": "portrait",
+      "locale": "en-US",
+      "content_size": "large",
+      "system_appearance": "light",
+      "app_appearance": "light",
+      "fixture": "cart-two-items-v1"
+    },
+    "after": {
+      "file": "after.png",
+      "build": "candidate-build",
+      "capture_method": "simctl",
+      "screen": "checkout",
+      "state": "ready",
+      "device": "iPhone 16",
+      "ios": "18.5",
+      "orientation": "portrait",
+      "locale": "en-US",
+      "content_size": "large",
+      "system_appearance": "light",
+      "app_appearance": "light",
+      "fixture": "cart-two-items-v1"
+    },
+    "ignore": []
+  }
+]

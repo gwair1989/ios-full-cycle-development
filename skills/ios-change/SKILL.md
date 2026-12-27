@@ -1,0 +1,29 @@
+---
+name: ios-change
+description: Implement or resume a Swift or SwiftUI change in an existing iOS project, with or without Figma. Use for features, bug fixes, text-defined UI and full design flows, including UI-first delivery and later integration. Direct standalone setup, diagnostics, import and review requests to the matching specialist.
+---
+
+# iOS Change
+
+Use the user's language. Resolve `<skill-root>` to the real `ios-change` directory and `<shared-root>` to its sibling `../_ios-full-cycle-shared`. Run project commands in the verified project checkout. Use the registered names in the live catalog, including the package namespace. Open only the selected route and the references needed now.
+
+## Choose scope
+
+1. Identify the requested outcome and any change ID. Respect a narrower direct request. For setup only use `prepare-ios-project`, for slow tests or explicit test-regime installation use `prepare-ios-tests`. For a spec, import, layout, comparison, adaptivity review or authorized physical session alone use the corresponding specialist. Stop at that result. Review and diagnosis leave project files unchanged unless repairs are explicitly requested.
+2. For combined setup and development, complete the requested setup once. Carry forward the confirmed project instructions, profile, active requirements, command sources and verification results. Recheck them in the task checkout. Never auto-install a runner, change CI or initialize a repository for a feature. If a separately selected skill is absent, report exactly which part needs it and continue independent work.
+3. Match existing active changes and pipeline manifests by scope, ID, checkout and base. Read the existing record before starting a new one. Resolve ambiguous matches with the user. A request to continue a design task can omit its URL. A ticket mentioning Figma as background alone does not require design work.
+4. For a requested Figma implementation or an existing Figma pipeline, follow the [Figma route](references/figma.md) including its local check, serial design access, stage gates, `ui-first` pause and resume. Return after that route. If access is missing, leave dependent work blocked. Switching criteria to a text-only implementation requires user agreement.
+5. Otherwise follow the project route below. A text task needs no Figma credentials, design pin, UI Plan or pipeline manifest.
+
+## Project route
+
+1. Run `python3 "<shared-root>/scripts/git_preflight.py" "<project-directory>"`. Read the [workspace and commit policy](../_ios-full-cycle-shared/references/git-workflow.md). Preserve local inputs and staging. Pause affected work on conflicts or unfinished operations. Check applicable project instructions, existing decisions and [commands](../_ios-full-cycle-shared/references/build-commands.md). For Xcode operations follow the package's 27.3+ policy. Missing tooling blocks only the checks that use it.
+2. Use the project's [requirements workflow](../_ios-full-cycle-shared/references/workflows.md). Reuse the existing task, scenario IDs and verification record. For a small fix without a project record keep a compact record in the response. Establish the affected module, state owner and interfaces from documented decisions or the user. Resolve missing consequential choices before relying on them. Keep a local correction within established boundaries.
+3. For each scenario state the starting condition, action, expected result and test or observation. Establish baseline evidence. For a defect reproduce it with a focused failing test when feasible and retain the failure. For new behavior exercise the riskiest observable case first. Change only the relevant implementation, run the focused test and cover nearby regressions. Follow the project's existing test levels and budgets.
+4. For visible effects, including indirect ones, secure required [before images](../_ios-full-cycle-shared/references/visual-regression.md) before editing. Resolve [UI conventions](../_ios-full-cycle-shared/references/project-ui-conventions.md), affected [screen cases](../_ios-full-cycle-shared/references/screen-checks.md) and accessibility scope. Use [adaptive layout](../swiftui-adaptive-layout/SKILL.md) for SwiftUI and [adaptivity checks](../swiftui-adaptivity-check/SKILL.md) with project expectations. Verify navigation, input and recovery at runtime where applicable. Never claim a design match without design evidence. Apply the [physical device policy](../_ios-full-cycle-shared/references/physical-iphone.md) only to applicable routes.
+5. For explicit UI-only delivery use local fixtures and agreed interaction boundaries. Verify the interface and record deferred behavior questions. Stop at `prototype/UI-only`. On resume reconcile answers in the same change, replace fixtures as required, verify real behavior and recheck affected UI.
+6. Follow [verification](../_ios-full-cycle-shared/references/verification.md). Review the diff, project conventions and scenario coverage separately. Run applicable final project gates. Track each required result against the command, inputs, environment and evidence. Report-only findings require review. Leave missing or stale required checks open. Report the actual tests, gaps, CI status, readiness and commit outcome. Publishing, PRs and merging require separate authorization.
+
+## Resume and evidence
+
+Keep one source for requirements and one status per check. Link the existing change and evidence by ID. Keep sensitive output and local paths in ignored project locations. Before reusing passes verify the base, current diff, relevant decisions, source inputs, configuration and evidence availability. Mark dependent checks stale when any of those change. Preserve unrelated passes and rerun from the first unmet dependency. Widen coverage to the affected module if consumers are unclear. Never infer a pass from a stage number, process exit alone or a plan to run a check.

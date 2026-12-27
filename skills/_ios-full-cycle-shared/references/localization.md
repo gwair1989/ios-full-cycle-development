@@ -1,0 +1,27 @@
+# Localization check
+
+Use the project's documented localization checks first. If already wired, keep them and omit the `localization` setting. Otherwise `"localization": {"command": ["scripts/check-strings"]}` runs the existing command once when resources change and preserves its exit status. Keep its arguments and language rules. Record any gaps. Leave the setting out for projects without localization and preserve old configurations when the check is out of scope.
+
+For a project without a checker, copy [localization_context.py](../scripts/localization_context.py) and [xcode_version.py](../scripts/xcode_version.py) together to `scripts/` and use `"localization": {}` with the bundled runner. The read-only helper requires Python 3.9+ and Git. Its [fixture tests](../scripts/tests/test_localization_context.py) exercise the bundled integration. In a custom runner use the standalone preflight below. Keep the [change instructions](#change-localized-text) and actual commands reachable from `AGENTS.md`.
+
+- Set `"localization": {"source_locale": "en", "locales": ["en", "fr"]}` only with evidence for these project languages. Catalog source language takes precedence. Without an explicit list, infer languages separately from each catalog or matching sibling tables. For different module policies use scoped commands. Document any fallback exceptions.
+- Local `HEAD` compares staged, unstaged and nonignored new files in their final working state. Before the first commit, present files are additions. Set `IOS_LOCALIZATION_BASE` or `localization.base` to the real feature/CI comparison commit. A clean checkout compared to itself gives no feature coverage. The runner skips the command if no localization resources changed. Preflight also runs inside `quick` and `verify`.
+- For the bundled check, pass `IOS_LOCALIZATION_ENTRIES` as the path to a task-local newline list or JSON array of expected `repo/path::key` pairs. For example, `App/fr.lproj/Localizable.strings::login.title`. An empty list means no key changes expected. If omitted, scope and placement remain unverified. Pass `IOS_LOCALIZATION_REMOVALS` only for separately approved deletions, in the same format, scoped to this run. Never persist deletion permission in project defaults.
+
+Use the project's equivalent commands or these examples, with actual paths and supported languages. Run standalone preflight only if equivalent project results are unavailable.
+
+```sh
+python3 scripts/localization_context.py inventory --root App
+python3 scripts/localization_context.py lookup --root App --keys-file .agent-local/keys.txt
+python3 scripts/localization_context.py preflight --root . --base HEAD \
+  --entries-file .agent-local/entries.txt --source-locale en --locale en --locale fr
+```
+
+Inspect the manifest and `localization.log`. The check parses changed files, compares affected keys and consults corresponding legacy tables for the same keys. Invalid files, duplicates, unapproved removals and incompatible parameters block preflight. Missing translations, lost comments, scope mismatches and file churn are warnings. For changed keys, `translation_states` counts non-source string units by locale, including nested variants. `machine_translated`, `needs_review` and `new` trigger review warnings. Apply the project’s release policy. When `generatesSymbol` changes, rebuild consumers and check affected symbols. Review counts when detail is truncated and narrow the scope or raise `--limit` for specific findings. The checker covers common positional and typed formats, plural forms and substitutions. A build and project tests remain necessary for actual call sites, complex variants and extraction. Translation quality and completion require the project's review.
+
+## Change localized text
+
+1. Follow the project's Strings rules for the owning target, table, bundle, extraction, supported languages and translation owner. Collect meanings, parameters and translator hints across affected screens once. Use a compact inventory and one batched lookup of relevant keys and source values. Keep full catalogs, raw diffs and unrelated translations out of agent and worker context.
+2. Before editing, list the intended physical changes as one repository-relative `path::key` per line in an ignored task file. Include each affected locale file. Leave unchanged reused keys out. Never derive this list from the resulting diff. Permission to remove a key must be explicit and separate.
+3. Let the project build extract code-owned strings. For manual catalog keys use the project editor or available Xcode catalog tools. Read metadata and relevant keys first. `StringCatalogWriteStrings` handles manual keys and metadata. Use `StringCatalogWriteTranslation` only for authorized values and variants. Preserve hints, symbols, formatting, parameters and plurals. Keep [machine translations](https://developer.apple.com/documentation/xcode/localizing-your-app-using-agents) marked for the translation owner. Never invent translations or copy source text to fill gaps.
+4. Run the project's localization check against the change base with the plan. Inspect warnings and record outstanding translations. Reuse one required extraction/build for the batch. If it modifies resources after preflight, repeat only the affected checks on the final files. Check the diff for key reordering, especially when command-line sync and Xcode run on different macOS versions. Rebuild consumers after changes to generated Swift symbols. Keep required project tests.
