@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Практическое руководство по iOS Full Cycle Development. Команды для Codex и Claude Code, работа с Figma, проверка сценариев и готовность к ревью.">
+<title>iOS Full Cycle Development — руководство по разработке</title>
+<style>
+:root{--paper:#f7f8f5;--ink:#162e33;--muted:#486066;--teal:#006f61;--mint:#ccf3e4;--line:#d4dfdb;--white:#fff;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;--bar:68px}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--bar) + 24px);scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main,header .row,footer .row{width:min(1152px,90%);margin-inline:auto}
+button,select,input{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:0;background:none;padding:0}
+button,a,input,select,summary{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #247ada;outline-offset:4px}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button:hover,.btn:hover{filter:brightness(.95)}
+::selection{background:#97efcf;color:var(--ink)}
+[hidden],.print-only{display:none!important}
+.row,.inline,.section-head,.toolbar,.hero,.brand,.actions,nav{display:flex;align-items:center}
+.row,.section-head,.toolbar,.hero{justify-content:space-between;gap:20px}
+.inline,.actions{gap:12px;flex-wrap:wrap}
+header{position:sticky;top:0;z-index:5;background:rgba(247,248,245,.97);border-bottom:1px solid var(--line)}
+header .row{height:var(--bar)}
+.brand{gap:11px;text-decoration:none;color:var(--ink);font-size:17px;letter-spacing:-.5px;font-weight:750}
+.brand svg{width:34px;height:34px;flex:none}
+nav{gap:26px}
+nav a,header button{font-size:14px;font-weight:550;text-decoration:none;color:var(--muted)}
+nav a:hover,header button:hover{color:var(--teal);text-decoration:underline}
+.print{border:1px solid #bfceca;border-radius:8px;display:flex;align-items:center;gap:8px;padding:7px 13px}
+.icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+.jump{position:fixed;top:-100px;background:white;z-index:10;padding:12px}.jump:focus{top:4px}
+h1,h2,h3,p,pre,figure{margin:0}
+h1,h2,h3{line-height:1.12;letter-spacing:-.04em;text-wrap:balance}
+h1{font-size:clamp(43px,5vw,68px);font-weight:740;line-height:1.04;letter-spacing:-.056em;margin:20px 0}
+h1 span{color:var(--teal)}
+h2{font-size:clamp(30px,3.15vw,43px);font-weight:690}
+h3{font-size:22px;letter-spacing:-.025em}
+p{max-width:75ch}
+code,pre,.eyebrow,.count,.number{font-family:var(--mono)}
+code{font-size:.89em;overflow-wrap:anywhere;background:#eaf0ed;padding:.1em .26em;border-radius:4px}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:650;letter-spacing:.105em;color:var(--teal);text-transform:uppercase;margin-bottom:11px}
+.eyebrow:before{content:"";width:23px;height:2px;background:#039178}
+.hero{padding:55px 0 47px;gap:3%;align-items:center}
+.hero>div{width:53%}
+.hero p{font-size:18px;color:var(--muted);max-width:52ch;line-height:1.55}
+.hero figure{width:44%;margin-left:auto}
+.hero figure>svg{display:block;width:100%;height:auto}
+.hero .actions{margin-top:26px;gap:23px}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:10px;min-height:44px;border-radius:9px;padding:10px 17px;font-size:15px;font-weight:620;text-decoration:none;background:var(--teal);color:#fff}
+.link{font-weight:600;font-size:15px}
+main>section{padding:48px 0 56px;border-top:1px solid var(--line)}
+.section-head{align-items:flex-end;margin-bottom:25px}
+.lead{margin:12px 0 24px;color:var(--muted);font-size:17px}
+.picker{display:grid;grid-template-columns:minmax(0, .87fr) minmax(0,1.3fr);background:var(--white);border-radius:18px;overflow:hidden;border:1px solid #cddbd6;box-shadow:0 6px 20px rgba(20,48,49,.035)}
+.controls{display:flex;flex-direction:column;gap:15px;padding:28px 30px}
+.controls label{display:block;font-size:14px;font-weight:630}
+.controls label span{color:var(--muted);font-weight:400;font-size:13px}
+select,input:not([type=checkbox]){border:1px solid #becfc9;background:#fafbf9;width:100%;padding:10px 12px;border-radius:8px;font-size:16px;margin-top:6px;min-height:46px;font-weight:500;min-width:0}
+select{padding-right:5px;text-overflow:ellipsis}
+.small{font-size:14px;line-height:1.55;color:var(--muted)}
+.segment{display:inline-flex;gap:2px;background:#e2ebe6;padding:4px;border-radius:10px;flex:none}
+.segment button{font-size:14px;font-weight:620;padding:8px 18px;color:#436058;border-radius:7px}
+.segment button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 5px #1023211a}
+.console{background:#112e33;color:#f2f9f6;padding:26px 30px;display:flex;flex-direction:column;gap:22px;min-width:0}
+.toolbar{gap:8px;color:#c2d9d5;font-size:14px;font-weight:500}
+.toolbar>span{display:flex;align-items:center;gap:9px}
+.copy{display:inline-flex;align-items:center;gap:7px;background:var(--mint);color:#133f36;font-weight:650;border-radius:8px;font-size:14px;padding:8px 13px;min-height:38px}
+pre{font-size:14.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+pre code{background:none;font:inherit;color:inherit;padding:0}
+.command{color:#8eefc9;font-weight:600}
+.result{margin-top:auto;padding-top:17px;border-top:1px solid #ffffff30;font-size:15px;color:#cde0dc}
+.result strong{color:#fff;display:block;margin-bottom:3px}
+#hint{margin-top:auto}.help{margin-top:14px}
+details{border-bottom:1px solid var(--line)}
+details:last-child{border:0}
+summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 0;cursor:pointer;list-style:none;font-weight:650;letter-spacing:-.015em;font-size:18px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--teal);font:24px var(--mono)}
+details[open]>summary:after{content:"−"}
+details>div{padding:0 0 22px}
+details p+p{margin-top:12px}
+.install-grid,.file-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.snippet{border:1px solid var(--line);background:white;border-radius:12px;padding:16px 19px}
+.snippet .toolbar{color:var(--ink);font-weight:650;margin-bottom:10px}
+.snippet pre{font-size:13.5px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;list-style:none;padding:0;margin:30px 0}
+.flow li{padding:0 24px;border-left:1px solid var(--line)}
+.flow li:first-child{padding-left:0;border-left:none}
+.flow li:last-child{padding-right:0}
+.number{display:inline-flex;align-items:center;justify-content:center;background:#d9efe6;color:var(--teal);font-size:15px;border-radius:50%;width:34px;height:34px;font-weight:650;margin-bottom:16px}
+.flow p{margin:12px 0;color:var(--muted)}
+.flow a{font-size:14px}
+.note{border-left:3px solid #07856f;background:#e6f2ec;padding:19px 23px;border-radius:0 12px 12px 0;margin:22px 0}
+.note p+p{margin-top:7px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:15.5px}
+td,th{padding:15px 12px;vertical-align:top;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+th{font-size:13px;color:var(--muted);font-weight:620}
+td:first-child{font-weight:610}
+td a code{background:transparent;padding:0;color:var(--teal)}
+#skills td:nth-child(1){width:29%}
+#skills td:last-child{text-align:right;white-space:nowrap}
+#skills td a{text-decoration:none}#skills td a:hover{text-decoration:underline}
+.pick{font-size:14px;font-weight:610;color:var(--teal);padding:0 0 0 12px}
+.pick:hover{text-decoration:underline;text-underline-offset:3px}
+.check-area{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:36px;align-items:start}
+.checks{padding:0;margin:0;list-style:none}
+.checks label{display:flex;gap:13px;cursor:pointer;padding:13px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.checks input{accent-color:var(--teal);width:19px;height:19px;flex-shrink:0;margin:3px 0 0}
+.checks input:checked+span{color:var(--teal)}
+.score{display:flex;align-items:center;gap:16px;background:#e3efe9;padding:12px 16px;border-radius:9px;margin-bottom:4px}
+.count{font-size:14px;font-weight:650;white-space:nowrap}
+progress{width:100%;height:8px;border:none;background:#c2d9cf;border-radius:50px;overflow:hidden;appearance:none}
+progress::-webkit-progress-bar{background:#c2d9cf}
+progress::-webkit-progress-value{background:var(--teal)}
+progress::-moz-progress-bar{background:var(--teal)}
+.score button{font-weight:590;font-size:14px;color:var(--teal)}
+.check-area .console{border-radius:14px;gap:14px}
+.check-area .console pre{font-size:14px}
+footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--muted);font-size:14px}
+footer .row{flex-wrap:wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f302b;color:white;padding:12px 22px;border-radius:10px;max-width:92%;width:max-content;box-shadow:0 4px 30px #0002;font-size:15px;z-index:8}
+#notice:empty{display:none}
+@media(max-width:1000px){
+ nav{gap:15px}nav a{font-size:13px}
+ .brand{font-size:16px}
+ .hero h1{font-size:clamp(38px,5.1vw,54px)}
+ .controls,.console{padding:21px}
+ .flow li{padding-inline:17px}
+}
+@media(max-width:870px){
+ nav{display:none}
+ .hero{padding:33px 0;gap:16px}.hero figure{width:40%}.hero>div{width:58%}
+ .hero p{font-size:16px}.hero .actions{gap:15px}
+ .picker,.check-area{grid-template-columns:1fr}
+ .controls{display:grid;grid-template-columns:1.1fr .9fr;align-items:start}.controls #hint,.controls #designField{grid-column:1/-1}
+ .flow{grid-template-columns:1fr;gap:24px}.flow li{padding:0 0 0 50px!important;border:0;position:relative}.number{position:absolute;left:0;top:0}
+ .check-area{gap:24px}
+}
+@media(max-width:700px){
+ :root{--bar:56px}
+ .brand{font-size:15px;gap:7px}.brand svg{width:28px;height:28px}.print{padding:6px 9px}.print span{display:none}
+ .hero{display:block;padding:32px 0 20px}.hero>div{width:100%}.hero figure{width:min(100%,410px);margin:23px auto 0}.hero h1{font-size:clamp(34px,8.4vw,46px);margin:14px 0}
+ .hero .actions{margin-top:19px;gap:16px}.btn{font-size:14px;padding:10px 14px}.link{font-size:14px}
+ .section-head{align-items:start;flex-direction:column;gap:17px;margin-bottom:20px}
+ main>section{padding:35px 0}.lead{font-size:16px}
+ .install-grid,.file-grid,.controls{display:grid;grid-template-columns:minmax(0,1fr)}
+ .controls,.console{padding:19px}.toolbar{font-size:13px}
+ .console pre{font-size:14px;line-height:1.6}.copy{font-size:13px;padding:7px 10px}
+ .segment{width:100%}.segment button{flex:1}
+ .eyebrow{font-size:11px}summary{font-size:16px}
+ table,tbody,tr,td{display:block}thead{display:none}tr{padding:13px 0;border-bottom:1px solid var(--line)}
+ td{border:0;padding:3px 0}td:first-child{font-weight:650}
+ #skills tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ #skills td:nth-child(1){width:auto}#skills td:nth-child(2){grid-column:1/-1;grid-row:2}
+ #skills td:last-child{grid-row:1;grid-column:2}
+ td[data-label]::before{content:attr(data-label) " · ";font-weight:560;color:var(--muted);font-size:13px}
+ .note{padding:16px}.score{gap:10px}footer .row{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page{size:A4;margin:15mm}
+@media print{
+ body{font-size:10.5pt;color:#132529;background:white}
+ main,footer .row{width:100%}
+ header,.hero figure,.actions,.segment,.controls,button,#notice,.help,.score,.pick,.no-print,summary:after{display:none!important}
+ .print-only{display:block!important}
+ .hero>div,.hero,.section-head,.picker,.check-area{width:100%;display:block;background:white;box-shadow:none}
+ .hero,main>section{padding:14pt 0}.hero h1{font-size:26pt}.hero p,.lead{font-size:11pt}
+ h2{font-size:20pt}h3{font-size:13pt}summary{font-size:12pt}.section-head{margin-bottom:10pt}
+ .console,.snippet,.note{color:#142c31;background:white;padding:10pt;border:1px solid #aaa;gap:9pt}
+ .toolbar,.result,.result strong,.command{color:#143935}
+ .result{padding-top:2pt}.toolbar{margin:0}.install-grid,.flow{display:block}.flow li,.flow li:first-child{border:0;padding:0 0 7pt 0!important}
+ .number{display:none}.snippet{margin:7pt 0}
+ p,pre,.small,td,th,.console pre,.check-area .console pre,.snippet pre{font-size:10pt}
+ td,th{padding:7pt 4pt}
+ .check-area .console{margin-top:14pt}
+ .console,.snippet,tr,li,.note,summary{break-inside:avoid}
+ h1,h2,h3,summary,.eyebrow,.section-head{break-after:avoid}
+ footer{padding:10pt 0}.print-only pre{margin:0 0 9pt}.print-only h3{margin:12pt 0 5pt}
+}
+</style>
+</head>
+<body id="top">
+<a class="jump" href="#commands">Перейти к подбору команды</a>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+</svg>
+<header>
+  <div class="row">
+    <a class="brand" href="#top">
+      <svg aria-hidden="true" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#102a43"/><g stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M32 15A13 13 0 0 0 8 15m-3-3 2 6 6-3" stroke="#6cedc9"/><path d="M8 25a13 13 0 0 0 24 0m3 3-2-6-6 3" stroke="#7cacff"/><path stroke="white" stroke-width="2.6" d="m17 16-4 4 4 4m6-8 4 4-4 4"/></g></svg>
+      iOS Full Cycle Development
+    </a>
+    <nav aria-label="Разделы"><a href="#commands">Команды</a><a href="#install">Установка</a><a href="#example">Пример</a><a href="#skills">11 навыков</a><a href="#review">Приёмка</a></nav>
+    <button type="button" class="print" aria-label="Распечатать или сохранить в PDF" id="print"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg><span>Печать</span></button>
+  </div>
+</header>
+<main>
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Руководство · v0.1.0</div>
+      <h1>От задачи до<br><span>проверенного кода</span></h1>
+      <p>Как вести разработку iOS-приложения в Codex и Claude Code. Разберём один сценарий от макета до теста и подберём команды для вашей задачи.</p>
+      <div class="actions"><a class="btn" href="#commands">Выбрать команду <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a><a class="link" href="#install">Как установить</a></div>
+    </div>
+    <figure>
+      <svg role="img" aria-labelledby="diagram-title diagram-desc" viewBox="0 0 510 352" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">
+        <title id="diagram-title">Повтор поиска при восстановлении сети</title>
+        <desc id="diagram-desc">Два состояния приложения в учебном примере. После ошибки пользователь нажимает «Повторить». Приложение делает один запрос и показывает найденные книги.</desc>
+        <defs>
+          <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".95" fill="#b7ccc3"/></pattern>
+          <g id="phone">
+            <rect x="6" y="8" width="169" height="296" fill="#0d443a" opacity=".085" rx="27"/>
+            <rect width="169" height="296" rx="27" fill="#fdfefd" stroke="#173638" stroke-width="3"/>
+            <rect x="62" y="9" width="45" height="11" rx="5.5" fill="#173638"/>
+            <text x="15" y="19" font-size="8" font-weight="650">9:41</text>
+            <path d="M129 18v-3m3 3v-5m3 5v-7m3 7v-8" stroke="#25454a" stroke-width="2"/>
+            <rect x="143" y="12" width="12" height="6" rx="1.5" fill="#173638"/>
+            <text x="15" y="50" font-size="21" font-weight="730" letter-spacing="-.8">Поиск</text>
+            <rect x="13" y="60" width="143" height="25" rx="7" fill="#edf1ee"/>
+            <circle cx="26" cy="71" r="4" fill="none" stroke="#576c6b" stroke-width="1.5"/>
+            <path d="m29 74 4 4" stroke="#576c6b" stroke-width="1.5"/>
+            <text x="39" y="76" font-size="11">дизайн</text>
+            <rect x="56" y="284" width="57" height="3.5" rx="2" fill="#173638"/>
+          </g>
+        </defs>
+        <rect x="0" y="8" width="510" height="337" rx="24" fill="#eaf1eb"/>
+        <rect x="0" y="8" width="510" height="337" rx="24" fill="url(#dots)"/>
+        <g fill="#162e33" transform="translate(25 26)">
+          <use href="#phone"/>
+          <circle cx="84.5" cy="139" r="26" fill="#ffede3"/>
+          <g fill="none" stroke="#c45323" stroke-width="2.8" stroke-linecap="round"><path d="M69 133q14-13 31 0M75 140q9-8 19 0m-14 6q5-4 9 0"/><path d="m72 125 25 27" stroke="#ffede3" stroke-width="6"/><path d="m70 126 25 27"/></g>
+          <text x="84.5" y="187" font-size="14" text-anchor="middle" font-weight="700">Нет соединения</text>
+          <text x="84.5" y="203" text-anchor="middle" font-size="10" fill="#627675">Проверьте сеть</text>
+          <rect x="18" y="229" width="133" height="32" rx="10" fill="#006f61"/>
+          <text x="84.5" y="250" text-anchor="middle" fill="white" font-size="12" font-weight="630">Повторить</text>
+          <circle cx="139" cy="245" r="13" fill="none" stroke="#acffdf" stroke-width="1.4" opacity=".7"/>
+          <circle cx="139" cy="245" r="6" fill="#bafce2"/>
+        </g>
+        <g stroke="#087563" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M184 271h27q15 0 15-15v-42q0-13 13-13h58" stroke-dasharray="3 5"/><path d="m290 194 7 7-7 7"/></g>
+        <rect x="210" y="150" width="90" height="33" rx="16" fill="#c4f2df" stroke="#8ecbb7"/>
+        <text x="255" y="171" font-size="13.5" text-anchor="middle" font-weight="650" fill="#004f41">1 запрос</text>
+        <g fill="#162e33" transform="translate(316 26)">
+          <use href="#phone"/>
+          <text x="15" y="106" font-size="11" font-weight="600" fill="#506a66">Найдено 3 книги</text>
+          <g transform="translate(15 118)"><rect width="32" height="41" rx="3" fill="#154540"/><circle cx="14" cy="21" r="11" fill="#78e2ac"/><path d="M14 10v22h11V10Z" fill="#e3ffcc"/><text x="42" y="17" font-size="12" font-weight="650">Форма и цвет</text><text x="42" y="31" font-size="10" fill="#506a66">144 страницы</text></g>
+          <path d="M15 166h138m-138 53h138" stroke="#d7e1dd"/>
+          <g transform="translate(15 172)"><rect width="32" height="41" rx="3" fill="#f2ab6d"/><path d="M4 36 17 6l11 30Z" fill="#a83c26"/><circle cx="15" cy="22" r="6" fill="#ffe4a5"/><text x="42" y="17" font-size="12" font-weight="650">Типографика</text><text x="42" y="31" font-size="10" fill="#506a66">208 страниц</text></g>
+          <g transform="translate(15 225)"><rect width="32" height="41" rx="3" fill="#c5d4fa"/><path d="M6 6h20v9H6zm0 11h20v8H6zm0 10h20v8H6z" fill="#375da4"/><text x="42" y="17" font-size="12" font-weight="650">Интерфейсы</text><text x="42" y="31" font-size="10" fill="#506a66">96 страниц</text></g>
+        </g>
+      </svg>
+    </figure>
+  </div>
+  <section id="commands" aria-labelledby="command-title">
+    <div class="section-head">
+      <div><div class="eyebrow">01 / Команды</div><h2 id="command-title">Что хотите сделать?</h2></div>
+      <div class="segment" role="group" aria-label="Клиент для примеров"><button type="button" data-client="codex" aria-pressed="true">Codex</button><button type="button" data-client="claude" aria-pressed="false">Claude Code</button></div>
+    </div>
+    <div class="picker">
+      <div class="controls">
+        <label>Сценарий<select id="scenario" aria-controls="preview"></select></label>
+        <label id="idField">ID задачи <span>· один на всё изменение</span><input id="task" type="text" value="search-retry" placeholder="search-retry" maxlength="90" autocomplete="off" spellcheck="false"></label>
+        <label hidden id="designField">Ссылка на узел Figma<input type="url" id="design" placeholder="Вставьте URL с node-id" autocomplete="off" spellcheck="false"></label>
+        <p class="small" id="hint">Выберите сценарий, затем замените детали примера своими.</p>
+      </div>
+      <div class="console">
+        <div class="toolbar"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m10 0h6"/></svg><span id="host">Codex</span></span><button class="copy" data-copy="preview" type="button"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg>Скопировать</button></div>
+        <pre id="preview" tabindex="0"><code><span class="command" id="cmd">$ios-full-cycle-development:ios-change</span><span id="request"> Задача search-retry. Воспроизведи повторную отправку запроса и проверь исправление.</span></code></pre>
+        <div class="result"><strong>Ожидаемый результат</strong><span id="result">Тест воспроизводит дефект до исправления и проходит после.</span></div>
+      </div>
+    </div>
+    <p class="small help">Вставьте запрос в чат агента из каталога приложения. Адаптируйте пример под свой проект. Данные из полей остаются на этой странице и сбрасываются при перезагрузке.</p>
+    <noscript>Для подбора команд включите JavaScript. Ниже доступны инструкция, сценарий и все 11 навыков.</noscript>
+  </section>
+  <section id="install">
+    <div class="eyebrow">02 / Установка</div><h2>Первый запуск</h2>
+    <p class="lead">Распакуйте <a href="https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.1.0/ios-full-cycle-development-0.1.0.zip">ZIP версии 0.1.0</a> в постоянный каталог. В терминале перейдите в папку с <code>plugin.json</code> и выполните команды для своего клиента.</p>
+    <div class="install-grid">
+      <div class="snippet"><div class="toolbar"><strong>Codex</strong><button type="button" class="copy" data-copy="codex-install" aria-label="Скопировать установку для Codex">Копировать</button></div>
+        <pre id="codex-install" tabindex="0"><code>codex plugin marketplace add "$PWD"
+codex plugin add ios-full-cycle-development@ios-full-cycle-development-local</code></pre></div>
+      <div class="snippet"><div class="toolbar"><strong>Claude Code</strong><button type="button" class="copy" data-copy="claude-install" aria-label="Скопировать установку для Claude Code">Копировать</button></div>
+        <pre id="claude-install" tabindex="0"><code>claude plugin marketplace add "$PWD"
+claude plugin install ios-full-cycle-development@ios-full-cycle-development-local</code></pre></div>
+    </div>
+    <p>Сохраните каталог плагина для обновлений. Откройте новую сессию в корне приложения. Найдите <code>ios-full-cycle-development:ios-change</code> в списке навыков. Все 11 команд доступны по отдельности.</p>
+    <details><summary>Что проверить перед первой правкой</summary><div>
+      <p><strong>Проект.</strong> Укажите модуль, существующую задачу и ограничения. Попросите проверить локальные изменения Git, правила в <code>AGENTS.md</code> или <code>CLAUDE.md</code>, схему, план тестирования и команду CI. Если всё уже настроено, начинайте с <code>ios-change</code>. Для обзора без правок выберите <a href="#commands" data-recipe="audit">аудит проекта</a>.</p>
+      <p><strong>Окружение.</strong> Скриптам нужен Python 3.9+. Для операций Xcode пакет требует версию 27.3+ локально и в CI. Сохраните принятые в проекте команды сборки, симулятор и конфигурацию. Для проверки самого пакета есть <code>./check.sh --quick</code>. Тесты приложения запускайте его собственными командами.</p>
+      <p><strong>Границы работы.</strong> Для изменений архитектуры укажите источник решения. По умолчанию коммиты ручные. Уточните режим проекта перед началом. Публикация, создание PR и слияние требуют отдельных разрешений.</p>
+    </div></details>
+    <details><summary>Когда нужен доступ к Figma или iPhone</summary><div>
+      <p>Для работы по макету подключите Figma MCP и дайте ссылку на родительский фрейм с <code>node-id</code>. Если нужен один экран, явно укажите его границы. Зафиксируйте файл, узел и версию дизайна. Если доступ пропал, оставьте сравнение открытым до восстановления доступа.</p>
+      <p>В полном процессе на этапе 5 пакет также проверяет наличие <code>FIGMA_ACCESS_TOKEN</code>. Храните значение в защищённом окружении. Не вставляйте его в форму, чат или Git. При отдельном сравнении достаточно авторизованного чтения через MCP, если оно даёт все нужные данные.</p>
+      <p>Для проверки на реальном iPhone согласуйте устройство, тестовую учётную запись и допустимые действия. Если физическое устройство обязательно, результат симулятора не закрывает эту проверку.</p>
+    </div></details>
+    <details><summary>Как установить только один навык</summary><div>
+      <p>Используйте выборочную установку отдельно от плагина, чтобы не дублировать команды. В каталоге пакета сначала просмотрите состав установки для Codex. Для записи уберите <code>--dry-run</code>. Для Claude Code поменяйте каталог на <code>$HOME/.claude/skills</code>.</p>
+      <div class="snippet" style="margin:12px 0"><pre>./install.sh --target "$HOME/.agents/skills" --skill prepare-ios-tests --copy --dry-run</pre></div>
+      <p>С <code>--copy</code> команда будет короткой, например <code>$prepare-ios-tests</code> или <code>/prepare-ios-tests</code>. При установке ссылками Codex может сохранить префикс. Сверяйте имя со списком клиента. Сохраните общие файлы рядом с навыком.</p>
+    </div></details>
+  </section>
+  <section id="example">
+    <div class="eyebrow">03 / Сквозной пример</div>
+    <h2>Один повтор — один запрос</h2>
+    <p class="lead">У поиска готов макет ошибки. Команда ещё обсуждает поведение кнопки «Повторить». Сохраните ID <code>search-retry</code> на всех этапах, чтобы требования и проверки остались в одной задаче.</p>
+    <ol class="flow">
+      <li><span class="number">1</span><h3>Сначала интерфейс</h3>
+        <p>Передайте ссылку на макет и включите <code>ui-first</code>. Согласуйте состояния, тексты и навигацию. Проверьте интерфейс на тестовых данных. Зафиксируйте нерешённые вопросы о поведении.</p>
+        <a href="#commands" data-recipe="ui">Запрос на UI ↑</a></li>
+      <li><span class="number">2</span><h3>Затем поведение</h3>
+        <p>После согласования продолжите ту же задачу. Одно нажатие отправляет один запрос с прежним текстом. До ответа повторное нажатие недоступно. Подтвердите правило тестом с управляемым ответом сервиса.</p>
+        <a href="#commands" data-recipe="resume">Запрос на продолжение ↑</a></li>
+      <li><span class="number">3</span><h3>Проверка в приложении</h3>
+        <p>Проверьте успешный ответ и повторный сбой. Сопоставьте число вызовов сервиса с тем, что увидел пользователь. Если изменился общий компонент ошибки, перепроверьте все экраны, где он используется.</p>
+        <a href="#commands" data-recipe="verify">Запрос на проверку ↑</a></li>
+    </ol>
+    <table aria-label="План проверки повторного поиска">
+      <thead><tr><th>Условие и действие</th><th>Ожидаемое поведение</th><th>Чем подтвердить</th></tr></thead>
+      <tbody>
+        <tr><td>Ошибка → «Повторить»</td><td data-label="Ожидаем">Один новый запрос с тем же текстом. Видна загрузка.</td><td data-label="Проверяем">Счётчик вызовов тестового клиента и наблюдение в приложении.</td></tr>
+        <tr><td>Ответ задерживается</td><td data-label="Ожидаем">Второе нажатие не запускает ещё один запрос.</td><td data-label="Проверяем">Задержать ответ в тесте и проверить доступность кнопки на экране.</td></tr>
+        <tr><td>Пришли данные</td><td data-label="Ожидаем">Вместо ошибки видны результаты. Индикатор исчез.</td><td data-label="Проверяем">Переход в состояние результатов и запуск этого сценария в приложении.</td></tr>
+        <tr><td>Сервис снова недоступен</td><td data-label="Ожидаем">Текст запроса сохранился. Кнопка снова доступна.</td><td data-label="Проверяем">Воспроизвести второй сбой и проверить возможность новой попытки.</td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <p><strong>Это пример критериев приёмки.</strong> Согласуйте их для своего продукта. Макет кнопки сам по себе не определяет число запросов, тайм-аут или правила повторного нажатия.</p>
+    </div>
+    <details><summary>Какие этапы проходит задача из Figma</summary><div>
+      <p><strong>0–2. Подготовка и макет.</strong> Проверьте рабочую копию, исходную сборку и тесты. Зафиксируйте версию макета, требования, план интерфейса и список ресурсов. Сохраните эталонные снимки затронутого интерфейса до первой правки, если этого требует проект.</p>
+      <p><strong>3–4. Реализация.</strong> Соберите состояния и переходы по архитектуре проекта. В полном режиме проверьте рискованное поведение при первой возможности. Этап 4 нужен только при замечаниях к коду интерфейса.</p>
+      <p><strong>5–6. Дизайн и адаптивность.</strong> Сравните реализацию с закреплённым макетом и проверьте поддерживаемые размеры. В режиме <code>ui-first</code> остановитесь после этапа 6 со статусом <code>prototype/UI-only</code>. Этапы 7–8 остаются в ожидании требований.</p>
+      <p><strong>7–8. Логика и итоговое ревью.</strong> Сверьте реальные данные и поведение с требованиями. Повторите проверки после изменений. Закройте обязательные сценарии, проверьте итоговый diff и выполните финальную команду проекта.</p>
+    </div></details>
+    <details><summary>Как продолжить задачу в другой сессии или клиенте</summary><div>
+      <p>Назовите ID задачи и откройте ту же рабочую копию. Попросите сверить исходный коммит, незакоммиченные изменения, актуальные требования и доступность результатов. Сохраните решения и ссылки на проверки в существующей задаче.</p>
+      <p>Для Figma используйте <code>docs/&lt;feature&gt;_PIPELINE.md</code> для этапов и результатов, <code>docs/&lt;feature&gt;_UI_PLAN.json</code> для экранов и состояний. Перед повторным использованием результата попросите сверить план с <code>--check-recorded</code> в сохранённой фазе и проверить актуальность макета. При наличии отдельного ID в требованиях передайте его через <code>--change-id</code>.</p>
+      <p>Если изменился только вид кнопки, проверьте затронутые экраны и их размеры. Если поменялось поведение, обновите также тесты и сценарии. Отметьте зависимые результаты как <code>stale</code>. Сохраните доказательства по незатронутым сценариям.</p>
+      <p>Для небольшой правки без Figma достаточно принятой в проекте записи о задаче, тесте и результате. Не создавайте фиктивный план макета.</p>
+    </div></details>
+    <details><summary>Как различать три визуальные проверки</summary><div>
+      <p><strong>Сходство с дизайном.</strong> Сравните конкретное состояние с версией узла Figma. Укажите допустимые отклонения. Отчёт по умолчанию находится в <code>docs/&lt;RUN&gt;_DESIGN_COMPARE.md</code>.</p>
+      <p><strong>Адаптивность.</strong> Возьмите минимальную и максимальную поддерживаемые ширины, нужные локали, варианты оформления, клавиатуру и размеры текста в рамках требований проекта. Отчёт по умолчанию находится в <code>docs/&lt;RUN&gt;_ADAPTIVITY.md</code>.</p>
+      <p><strong>Регрессия.</strong> Сравните приложение до и после правки на одном устройстве, с одинаковыми настройками и данными. Один подходящий новый снимок можно использовать несколько раз. Оцените каждый критерий отдельно. Статичный снимок не подтверждает работу кнопки.</p>
+    </div></details>
+  </section>
+  <section id="skills">
+    <div class="eyebrow">04 / Справочник</div>
+    <h2>Когда нужен отдельный навык</h2>
+    <p class="lead">Для разработки целиком выбирайте <code>ios-change</code>. Если нужен только отчёт, макет или импорт, сразу укажите нужный результат и границы правок.</p>
+    <table aria-label="Навыки пакета">
+      <thead><tr><th>Навык</th><th>Когда вызывать</th><th class="no-print"><span class="sr">Пример</span></th></tr></thead>
+      <tbody id="directory">
+        <tr data-example="bug"><td><code>ios-change</code></td><td>Исправить ошибку, реализовать функцию с макетом или без него, продолжить начатую задачу.</td></tr>
+        <tr data-example="setup"><td><code>prepare-ios-project</code></td><td>Проверить или обновить инструкции, команды и правила работы с существующим проектом.</td></tr>
+        <tr data-example="slow"><td><code>prepare-ios-tests</code></td><td>Найти причину медленных проверок. Установку уровней тестирования и лимитов запрашивайте отдельно.</td></tr>
+        <tr data-example="legacy"><td><code>figma-full-cycle</code></td><td>Войти в тот же процесс по Figma через прежнее имя навыка. Сохраните существующую задачу.</td></tr>
+        <tr data-example="spec"><td><code>figma-feature-spec</code></td><td>Получить спецификацию и список ресурсов до написания кода.</td></tr>
+        <tr data-example="assets"><td><code>import-figma-assets</code></td><td>Импортировать оригинал конкретного ресурса в нужный каталог Xcode и проверить подключение.</td></tr>
+        <tr data-example="compare"><td><code>figma-design-compare</code></td><td>Сравнить экран и его состояния с конкретным макетом. Уточните, разрешены ли исправления.</td></tr>
+        <tr data-example="layout"><td><code>swiftui-adaptive-layout</code></td><td>Сверстать адаптивный экран или проверить существующую структуру SwiftUI.</td></tr>
+        <tr data-example="compact"><td><code>swiftui-compact-layout</code></td><td>Разобрать нехватку высоты экрана. Уточните, какие элементы должны помещаться без прокрутки.</td></tr>
+        <tr data-example="adaptive"><td><code>swiftui-adaptivity-check</code></td><td>Проверить интерфейс на разных устройствах и в разных состояниях. Макет не обязателен.</td></tr>
+        <tr data-example="phone"><td><code>device-usage</code></td><td>Пройти согласованный сценарий на подключённом iPhone через Device Hub.</td></tr>
+      </tbody>
+    </table>
+    <p class="small help">Название ведёт к инструкции навыка на GitHub. «Пример» откроет готовый запрос для выбранного клиента.</p>
+  </section>
+  <section id="review">
+    <div class="eyebrow">05 / Приёмка</div>
+    <h2>Что проверить перед ревью</h2>
+    <p class="lead">Отметьте пункты после проверки результата. Для неприменимого пункта запишите причину в задаче. Обязательную проверку без результата оставьте открытой.</p>
+    <div class="check-area">
+      <div>
+        <div class="score"><span class="count" id="count" aria-live="polite">0 из 6</span><progress value="0" max="6" aria-label="Прогресс проверки"></progress><button type="button" id="reset">Сбросить</button></div>
+        <ul class="checks">
+          <li><label><input type="checkbox"><span>У каждого обязательного сценария есть ожидаемый и фактический результат, ссылка на тест или наблюдение.</span></label></li>
+          <li><label><input type="checkbox"><span>Для дефекта сохранено воспроизведение. После правки тот же сценарий и смежные проверки проходят.</span></label></li>
+          <li><label><input type="checkbox"><span>Проверены затронутые состояния UI, переходы, размеры и обязательные маршруты на устройстве.</span></label></li>
+          <li><label><input type="checkbox"><span>Проверки относятся к последним изменениям. Учтены все экраны, использующие изменённые компоненты.</span></label></li>
+          <li><label><input type="checkbox"><span>В итоговом diff только нужные правки. Нет ключей доступа, личных данных, случайных файлов и несогласованных заглушек.</span></label></li>
+          <li><label><input type="checkbox"><span>Финальная команда проекта выполнена. Отдельно указаны результат CI, ограничения и оставшиеся вопросы.</span></label></li>
+        </ul>
+        <p class="small help">Отметки действуют до перезагрузки страницы. Этот список помогает провести ревью и сам не запускает тесты.</p>
+      </div>
+      <aside class="console">
+        <div class="toolbar"><strong>Запрос на ревью</strong><button type="button" data-copy="review-request" class="copy" aria-label="Скопировать запрос на ревью">Копировать</button></div>
+        <pre id="review-request" tabindex="0">Проведи ревью текущей задачи без правок. Сопоставь каждый критерий приёмки с фактическим результатом и источником проверки.
+
+Покажи дефекты по важности, затронутые файлы и шаги воспроизведения. Отдельно перечисли устаревшие результаты, пропущенные проверки и состояние CI. Не создавай коммит или PR.</pre>
+        <p class="result">Если агент сообщил только об успешной сборке, уточните, какие тесты действительно выполнились, на каком устройстве и для какой версии кода.</p>
+      </aside>
+    </div>
+  </section>
+  <section class="print-only" id="printRecipes"><h2>Примеры запросов</h2></section>
+</main>
+<footer><div class="row"><span>iOS Full Cycle Development · 0.1.0</span><div class="inline"><a href="https://github.com/gwair1989/ios-full-cycle-development/blob/v0.1.0/README.ru.md">README на русском</a><a href="https://github.com/gwair1989/ios-full-cycle-development/releases/tag/v0.1.0">Релиз на GitHub</a><a href="#top">Наверх ↑</a></div></div></footer>
+<div id="notice" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const group=['Разработка','Проект и проверки','Дизайн и вёрстка','Проверка интерфейса'];
+const recipes=[
+  ['bug',0,'Исправить ошибку','ios-change',
+    'После сбоя поиска одно нажатие «Повторить» отправляет два запроса. Воспроизведи ошибку тестом, внеси минимальную правку и проверь, что уходит ровно один запрос с прежним текстом. Проверь повторный сбой. Сохрани текущую архитектуру. Без коммита.',
+    'Тест падает до правки и проходит после. В отчёте есть число вызовов, результат повторного сбоя и список выполненных проверок.',
+    'Укажите, как воспроизвести сбой и что должно произойти. Для ошибки в логике макет не нужен.'],
+  ['text',0,'Собрать экран по описанию','ios-change',
+    'Собери состояние пустого поиска по правилам проекта. Покажи текст «Ничего не найдено» и действие «Очистить». По нажатию очисти запрос и верни фокус в поле. Проверь клавиатуру, длинные строки, светлую и тёмную темы в пределах поддержки приложения.',
+    'Экран проверен по описанию. Есть результаты проверки фокуса, текста и поддерживаемых конфигураций.',
+    'Разделите внешний вид и поведение. Если макета нет, опишите ожидаемый результат словами.'],
+  ['full',0,'Реализовать функцию из Figma','ios-change',
+    'Реализуй поиск по {url} в рамках активных требований проекта. Включи состояния загрузки, ошибки, пустого ответа и результатов. Одно нажатие «Повторить» создаёт один запрос. Уточни недостающие решения. Проверь логику, сходство с макетом и адаптивность.',
+    'Каждый сценарий связан с тестом или наблюдением. Подготовлены план UI, отчёты сравнения и итог проверок проекта.',
+    'Используйте ссылку на родительский фрейм. Приложите требования к поведению и укажите модуль.'],
+  ['ui',0,'Сначала UI по макету','ios-change',
+    'Собери поток поиска по {url} в режиме ui-first. Покажи загрузку, результаты и ошибку на локальных данных. Сохрани вопросы о поведении кнопки «Повторить». Проверь UI до этапа 6 включительно и остановись до подключения бизнес-логики.',
+    'После проверок статус prototype/UI-only. Вопросы о поведении записаны, этапы 7–8 ждут требований.',
+    'Подходит, когда дизайн согласован, а правила работы сервиса ещё обсуждаются.'],
+  ['resume',0,'Продолжить после UI-first','ios-change',
+    'Продолжи ту же задачу после ui-first. Сверь сохранённый план с текущим кодом и макетом. Одно нажатие «Повторить» отправляет один запрос с прежним текстом. До ответа кнопка недоступна. При сбое разреши ещё одну попытку. Подключи логику, покрой переходы тестами и повтори затронутые проверки UI.',
+    'Сохранена исходная задача. Вместо фикстур работает согласованная логика. Результаты обновлены для всех затронутых состояний.',
+    'Сохраните прежний ID. Укажите новые требования и решения по отложенным вопросам.'],
+  ['verify',0,'Проверить готовую реализацию','ios-change',
+    'Проверь реализацию поиска без изменения исходников. Воспроизведи ошибку, нажатие «Повторить», задержку ответа, успех и новый сбой. Сопоставь число запросов и видимое состояние экрана. Укажи, что удалось проверить, а что осталось открытым. Не создавай коммит.',
+    'Отчёт по каждому сценарию с фактическими результатами и пробелами покрытия.',
+    'Не хватает проверки на устройстве? Уточните, какие маршруты действительно требуют физического iPhone.'],
+  ['audit',1,'Проверить настройки проекта','prepare-ios-project',
+    'Проведи аудит проекта без изменений. Проверь инструкции агента, схему, план тестов, команды сборки и CI. Назови расхождения, источники решений и блокирующие пробелы. Ничего не устанавливай.',
+    'Список подтверждённых проблем с путями к файлам и предложениями по исправлению.',
+    'Начните здесь, если не уверены, что инструкции совпадают с фактическим CI.'],
+  ['setup',1,'Подготовить существующий проект','prepare-ios-project',
+    'Подготовь этот проект для работы в Codex и Claude Code. Сохрани архитектуру, текущие команды CI, план тестов и локальные правки. Согласуй только нерешённые вопросы. Обнови инструкции, проверь команды и повторный запуск. Не подключай внешние аккаунты.',
+    'В инструкциях есть проверенные команды и порядок ведения задачи. Повторная подготовка не дублирует правила.',
+    'Для точечной правки назовите конкретный файл и нужную команду. Полный процесс подготовки нужен не при каждой задаче.'],
+  ['slow',1,'Найти причину медленных тестов','prepare-ios-tests',
+    'Разбери, почему обязательная проверка занимает 15 минут. По имеющимся логам раздели ожидание симулятора, сборку и выполнение тестов. Покажи самые медленные этапы и недостающие замеры. Только диагностика, без изменений.',
+    'Разбивка по времени и предложения по оптимизации с сохранением обязательного покрытия.',
+    'Укажите команду проекта и лог конкретного запуска. Для настройки лимитов дайте отдельное поручение.'],
+  ['legacy',2,'Запустить Figma Full Cycle','figma-full-cycle',
+    'Реализуй поток поиска по {url} с этапами 0–8. Проверь существующие требования и текущий манифест. Если задача уже начата, продолжи с первой незакрытой зависимости. Сохрани проверенные результаты.',
+    'Одна задача, один манифест и проверки того же процесса, что у ios-change.',
+    'Для старых запросов замените префикс плагина. Второй запуск ios-change для той же работы не нужен.'],
+  ['spec',2,'Получить спецификацию из Figma','figma-feature-spec',
+    'Подготовь спецификацию по {url}. Перечисли экраны, состояния, переходы, ресурсы и их узлы. Отдели подтверждённые требования от открытых вопросов. Не пиши код и не импортируй ресурсы.',
+    'Спецификация со списком ресурсов и вопросами о неподтверждённом поведении.',
+    'Для одного экрана явно укажите scope=screen. Для потока выберите содержащий его фрейм.'],
+  ['assets',2,'Импортировать графику в Xcode','import-figma-assets',
+    'Импортируй только иконку повтора из {url} в каталог целевого приложения. Проверь существующие ресурсы, формат, масштабы и правила именования. Используй оригинальный экспорт, подключи его на экране ошибки и проверь сборку.',
+    'Ресурс доступен нужному таргету, используется в интерфейсе и проверен по макету.',
+    'Дайте ссылку на точный узел и назовите таргет, если в проекте несколько приложений.'],
+  ['layout',2,'Собрать адаптивную вёрстку','swiftui-adaptive-layout',
+    'Адаптируй SwiftUI-экран ошибки поиска к поддерживаемым размерам. Сохрани иерархию элементов и токены проекта. Учти безопасные области и длинную локализацию. Проверь крайние размеры и объясни ограничения.',
+    'Адаптивная вёрстка с проверками крайних размеров и известных состояний.',
+    'Опишите, какие элементы могут менять размеры, переноситься или прокручиваться.'],
+  ['compact',2,'Уместить экран по высоте','swiftui-compact-layout',
+    'На самом низком поддерживаемом iPhone кнопка «Повторить» выходит за границы. Измерь нехватку высоты. В состоянии ошибки без клавиатуры кнопка должна быть доступна без прокрутки. Исправь расположение и проверь обычный размер. Сохрани прокрутку списка результатов.',
+    'Есть замеры до и после исправления и подтверждение для компактного и обычного экрана.',
+    'Укажите, где отсутствие прокрутки является требованием. Приложите исходный снимок и конфигурацию.'],
+  ['compare',3,'Сравнить реализацию с Figma','figma-design-compare',
+    'Сравни состояние ошибки поиска с {url}. Сверь отступы, текст, цвета, графику и положение кнопки на том же размере. Укажи версию макета, приложи пары изображений и ранжируй различия. Только отчёт, без исправлений.',
+    'Отчёт с проверенными парами, отклонениями и явно отмеченными непроверенными случаями.',
+    'Приложите нативные снимки или дайте маршрут к экрану, укажите устройство и разрешённые отклонения.'],
+  ['adaptive',3,'Проверить адаптивность','swiftui-adaptivity-check',
+    'Проверь экран поиска на минимальном и максимальном поддерживаемых размерах. Учти длинные строки, состояния ошибки и загрузки, клавиатуру и поддерживаемые темы. Отметь обрезки и перекрытия. Только отчёт.',
+    'Матрица конфигураций с результатом, подтверждением и ограничениями по каждой строке.',
+    'Эта проверка доступна без Figma. Задайте приоритетные состояния и границы поддержки проекта.'],
+  ['phone',3,'Проверить на реальном iPhone','device-usage',
+    'На согласованном тестовом iPhone проверь через Device Hub только повтор поиска после ошибки. Используй тестовые данные. Не меняй разрешения, аккаунты или настройки. Зафиксируй действия и наблюдаемый результат без личных данных.',
+    'Краткий отчёт по согласованному маршруту с указанием сборки и наблюдавшегося поведения.',
+    'Используйте после согласования доступа к конкретному устройству. Заранее определите разрешённые действия.']
+];
+const scenario=$('scenario');
+const clients=document.querySelectorAll('[data-client]');
+let client='codex';
+const groups=group.map(label=>{const g=document.createElement('optgroup');g.label=label;scenario.append(g);return g});
+for(const [id,n,title] of recipes) groups[n].append(new Option(title,id));
+const needsTask=r=>r[1]===0||r[0]==='legacy';
+const prefix=skill=>(client==='codex'?'$':'/')+'ios-full-cycle-development:'+skill;
+const shortID=()=>($('task').value.trim()||'search-retry').replace(/\s+/g,'-');
+const designURL=()=>$('design').value.trim()||'<ссылка на узел Figma>';
+const promptFor=(r,sample=false)=>(needsTask(r)?'Задача '+(sample?'search-retry':shortID())+'. ':'')+r[4].replace('{url}',()=>sample?'<ссылка на узел Figma>':designURL());
+function update(){
+  const r=recipes.find(x=>x[0]===scenario.value)||recipes[0];
+  $('idField').hidden=!needsTask(r);
+  $('designField').hidden=!r[4].includes('{url}');
+  $('host').textContent=client==='codex'?'Codex':'Claude Code';
+  $('cmd').textContent=prefix(r[3]);
+  $('request').textContent=' '+promptFor(r);
+  $('result').textContent=r[5];
+  $('hint').textContent=r[6];
+  for(const b of clients)b.setAttribute('aria-pressed',String(b.dataset.client===client));
+}
+clients.forEach(b=>b.addEventListener('click',()=>{client=b.dataset.client;update()}));
+scenario.addEventListener('change',update);
+for(const id of ['task','design'])$(id).addEventListener('input',update);
+for(const row of $('directory').rows){
+  const skill=row.querySelector('code');
+  const link=document.createElement('a');
+  link.href='https://github.com/gwair1989/ios-full-cycle-development/blob/v0.1.0/skills/'+skill.textContent+'/SKILL.md';
+  skill.replaceWith(link);link.append(skill);
+  const example=document.createElement('button');
+  example.type='button';example.dataset.recipe=row.dataset.example;
+  example.className='pick';example.textContent='Пример ↑';
+  example.setAttribute('aria-label','Пример запроса для '+skill.textContent);
+  const cell=row.insertCell();cell.className='no-print';cell.append(example);
+}
+document.querySelectorAll('[data-recipe]').forEach(a=>a.addEventListener('click',event=>{
+  event.preventDefault();scenario.value=a.dataset.recipe;update();
+  $('commands').scrollIntoView({block:'start'});scenario.focus({preventScroll:true})
+}));
+let timeout;
+function notify(message){
+  clearTimeout(timeout);$('notice').textContent=message;
+  timeout=setTimeout(()=>$('notice').textContent='',3300)
+}
+async function copyText(id){
+  const source=$(id);
+  const text=source.textContent;
+  try{await navigator.clipboard.writeText(text);notify('Скопировано');return}catch{}
+  const range=document.createRange(),selection=window.getSelection();
+  range.selectNodeContents(source);selection.removeAllRanges();selection.addRange(range);
+  let copied=false;
+  try{copied=document.execCommand('copy')}catch{}
+  if(copied){selection.removeAllRanges();notify('Скопировано')}
+  else{notify('Текст выделен. Скопируйте его вручную.')}
+}
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyText(b.dataset.copy)));
+const checks=[...document.querySelectorAll('.checks input')];
+function updateProgress(){
+  const n=checks.filter(box=>box.checked).length;
+  $('count').textContent=n+' из '+checks.length;
+  const bar=document.querySelector('progress');bar.max=checks.length;bar.value=n
+}
+checks.forEach(box=>box.addEventListener('change',updateProgress));
+$('reset').addEventListener('click',()=>{checks.forEach(box=>box.checked=false);updateProgress()});
+let closed=[];
+window.addEventListener('beforeprint',()=>{
+  closed=Array.from(document.querySelectorAll('details:not([open])'));
+  for(const d of closed)d.open=true;
+  const section=$('printRecipes');
+  section.replaceChildren();
+  const title=document.createElement('h2');title.textContent='Примеры запросов · '+$('host').textContent;section.append(title);
+  for(const r of recipes){
+    const h=document.createElement('h3'),p=document.createElement('pre');
+    h.textContent=r[2];p.textContent=prefix(r[3])+' '+promptFor(r,true);
+    section.append(h,p)
+  }
+});
+window.addEventListener('afterprint',()=>{closed.forEach(d=>d.open=false);closed=[]});
+$('print').addEventListener('click',()=>window.print());
+update();updateProgress();
+</script>
+</body>
+</html>
