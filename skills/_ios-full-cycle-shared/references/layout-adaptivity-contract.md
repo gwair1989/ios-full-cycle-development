@@ -43,7 +43,8 @@ LAY-01…LAY-04, LAY-08…LAY-10, LAY-12 and LAY-13; pass `--reference-canvas` w
 rules still require inspection. A `// ui-guard: allow LAY-04 — <reason>` waiver is reported and
 reviewed under the caller's waiver policy, never hidden.
 
-Visual validators use [design_geometry.py](../scripts/design_geometry.py) only with a real mock
-and `sips`. Without them, inspect every native capture. Mechanical results do not prove clipping
-across device classes, detailed visual fidelity or pager motion; the canonical rules define the
-manual coverage. A standalone install of `swiftui-adaptive-layout` does not require these helpers.
+Visual validators follow [design geometry](design-geometry.md) with a real mock and `sips`.
+Record logical sizes and check visibility independently of the structural grid. Inspect content
+inside clipped artwork and verify every flag against the native images. Without a mock or `sips`,
+inspect every native capture. LAY-11 defines manual coverage. A standalone install of
+`swiftui-adaptive-layout` does not require these helpers.

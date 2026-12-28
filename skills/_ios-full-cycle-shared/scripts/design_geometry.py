@@ -1,41 +1,17 @@
 #!/usr/bin/env python3
-"""Compare an implementation screenshot against a design mock, without looking.
+"""Compare a native screenshot to a design at reference or adaptive sizes.
 
-Stages 5 and 6 confirm per screen and per device that the layout fits, that
-there is no unintended letterboxing, that content is not clipped and that the
-background reaches the edges. Done by eye that is one image into the model's
-context per row — a 5-screen feature with a 6-row matrix costs more context
-than the whole skill.
-
-This answers the mechanical part in about 0.4s per pair and returns a verdict,
-so the model looks at the rows that failed instead of at every row.
-
-It compares images of DIFFERENT sizes on purpose: the mock is normalized to the
-render's dimensions first. Comparing only at the reference size is what hides a
-fixed-canvas layout, which is the defect stage 5 exists to catch.
-
-Deliberately partial, and it says so with every run: it sees geometry, not
-meaning. A wrong typeface, a mirrored icon, a shade under the threshold or
-wrong copy all pass. The gate is this script plus eyes on what it flags — never
-this script alone.
-
-Across device classes it says less, on purpose. Normalizing stretches the mock
-anisotropically, while a native layout adapts by holding its metrics in points,
-so the structural grid diff reports a large difference for a correctly adapted
-screen and cannot tell that apart from broken scaling. Beyond `--aspect-
-tolerance` the grid and the bottom-band count are therefore reported but not
-gated, and the verdict rests on letterbox, pillarbox and background-to-the-edge
-— the checks that survive a change of aspect. Clipping on a smaller device
-stays a reviewer question, which is why stage 6 requires eyes on that row.
-
-Requires `sips` (every macOS since 10.4). The pipeline already requires macOS
-for `xcrun simctl`, so this adds no new dependency, and nothing to pip install.
+The normalized grid measures structural drift at the same logical size. At
+other sizes check edges, visible content and supplied layout measurements
+independently of the grid. A flag directs visual review. A pass covers only
+the checks listed in the report. See references/design-geometry.md.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import struct
 import subprocess
@@ -45,6 +21,8 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
+
+from design_visibility import DiffError, element_visibility, layout_sizes, recognize, text_visibility
 
 
 SRGB_PROFILE = "/System/Library/ColorSync/Profiles/sRGB Profile.icc"
@@ -71,7 +49,8 @@ DEFAULT_ASPECT_TOLERANCE = 0.02
 BLIND_TO = (
     "typeface, weight and letter spacing",
     "a colour difference below the cell threshold",
-    "text content, truncation and translation",
+    "copy accuracy, short or unrecognized text and translations",
+    "occlusion and clipping outside the measured regions and OCR evidence",
     "icon shape, and a mirrored or wrong glyph",
     "anything inside an ignored band",
 )
@@ -81,18 +60,13 @@ EPILOG = """Exit codes: 0 every pair passed, 1 at least one failed, 2 usage erro
 The last stdout line is SCREENSHOT_DIFF_CLEAN or SCREENSHOT_DIFF_DIRTY — those two values,
 nothing else, safe to grep.
 
-The verdict gates on letterbox, pillarbox and background-to-the-edge. When the mock and the
-render differ in aspect ratio by more than --aspect-tolerance, the grid diff and the
-bottom-band count are reported but NOT gated: a correctly adapted native layout diverges from
-the stretched mock exactly as a broken one does. Clipping on a smaller device is a reviewer
-question, not a verdict.
+Supply both pixel scales to compare logical sizes. Only reference-size pairs gate on
+the grid. Adaptive pairs still check edge bands, corners, a distinct footer, local
+Vision text evidence and any measured element bounds. Inspect every flag, every adaptive
+pair and at least one pass per screen. Missing text can also mean changed copy or state.
 
 Use --grid-map to see where the cells differ, and --out to keep the full JSON report on disk.
 """
-
-
-class DiffError(RuntimeError):
-    pass
 
 
 @dataclass
@@ -124,6 +98,10 @@ class Options:
     aspect_tolerance: float = DEFAULT_ASPECT_TOLERANCE
     ignore_top: str = "0"
     ignore_bottom: str = "0"
+    render_scale: Optional[float] = None
+    mock_scale: Optional[float] = None
+    elements: Optional[list] = None
+    ocr: str = "auto"
     match_profile: bool = True
     label: str = ""
     notes: List[str] = field(default_factory=list)
@@ -264,6 +242,41 @@ def edge_band(image: Image, side: str, top: int, bottom: int, tolerance: int) ->
     return width, colour
 
 
+def edge_contact(image: Image, side: str, top: int, bottom: int, background) -> Optional[list]:
+    """Locate a new foreground run cut flush against a formerly clear edge.
+
+    Only physical edges count. A mask boundary can cross a visible control.
+    Require contrast at the edge and slightly inside it, with background on
+    both ends, to exclude a border, a full-bleed fill and isolated noise.
+    """
+    if (side == "top" and top) or (side == "bottom" and bottom < image.height):
+        return None
+    vertical = side in ("left", "right")
+    lo, hi = (top, bottom) if vertical else (0, image.width)
+    extent = image.width if vertical else image.height
+    edge = 0 if side in ("left", "top") else extent - 1
+    depth = max(1, round(extent * 0.005))
+    inside = edge + depth if edge == 0 else edge - depth
+    minimum = max(4, round((hi - lo) * 0.008))
+
+    def contrast(index, depth):
+        pixel = image.pixel(depth, index) if vertical else image.pixel(index, depth)
+        return distance(pixel, background)
+
+    if max(contrast(lo, edge), contrast(hi - 1, edge)) > 30:
+        return None
+    start = None
+    for index in range(lo, hi):
+        if contrast(index, edge) >= 60 and contrast(index, inside) >= 60:
+            if start is None:
+                start = index
+        elif start is not None:
+            if index - start >= minimum:
+                return [start, index]
+            start = None
+    return None
+
+
 def cell_means(
     image: Image, top: int, bottom: int, cols: int, rows: int, step: int
 ) -> List[Tuple[int, int, int]]:
@@ -308,12 +321,57 @@ def grid_map(cols: int, rows: int, bad: Sequence[Dict[str, object]]) -> List[str
     ]
 
 
+def footer_bands(image: Image, top: int, bottom: int) -> list:
+    """Broad, contrast-filled bars. Sample both flanks to avoid the title."""
+    runs = []
+    start = None
+    for y in range(top + (bottom - top) // 3, bottom):
+        left, a, b, right = (image.pixel(int(image.width * x), y) for x in (0.02, 0.19, 0.81, 0.98))
+        filled = (distance(left, right) <= 30 and distance(a, b) <= 30
+                  and min(distance(left, a), distance(right, b)) >= 55)
+        if filled and start is None:
+            start = y
+        if not filled and start is not None:
+            runs.append((start, y))
+            start = None
+    if start is not None:
+        runs.append((start, bottom))
+    return runs
+
+
+def footer_visibility(render, mock, top, bottom, layout) -> dict:
+    """A distinct footer should survive reflow even when its location changes."""
+    height = bottom - top
+    bands = footer_bands(mock, top, bottom)
+    # Skip repeated list rows and large artwork. The mock here has already
+    # been resized to render pixels, so undo the vertical stretch for points.
+    for index in reversed(range(len(bands))):
+        y, end = bands[index]
+        h = end - y
+        if y < top + 0.72 * height or not 0.025 * height <= h <= 0.16 * height:
+            continue
+        if index and y - bands[index - 1][1] < 0.5 * h:
+            continue
+        expected = h
+        if "render_pt" in layout:
+            expected *= layout["mock_pt"][1] / layout["render_pt"][1]
+        candidates = [(lo, hi) for lo, hi in footer_bands(render, top, bottom)
+                      if hi >= top + 0.6 * height and hi - lo <= 2 * expected]
+        best = max((hi - lo for lo, hi in candidates), default=0)
+        return {"status": "checked", "normalized_mock_rows": [y, end],
+                "render_rows": candidates, "expected_height_px": round(expected, 1),
+                "suspect": best < 0.55 * expected}
+    return {"status": "no-distinct-footer", "suspect": False}
+
+
 def compare_images(
     render: Image,
     mock: Image,
     options: Options,
     render_size: Tuple[int, int],
     mock_size: Tuple[int, int],
+    render_lines=None,
+    mock_lines=None,
 ) -> Dict[str, object]:
     if (render.width, render.height) != (mock.width, mock.height):
         raise DiffError("normalization failed: render and mock differ after resize")
@@ -325,19 +383,20 @@ def compare_images(
     if bottom - top < 8:
         raise DiffError("ignored bands leave nothing to compare")
 
-    # Normalizing the mock to the render's size stretches it anisotropically
-    # when the aspects differ. A native layout adapts by keeping its metrics in
-    # points, not by scaling, so its content lands somewhere else than the
-    # stretched mock's — and the grid then reports a large difference for a
-    # correctly adapted screen. It cannot tell that apart from broken scaling,
-    # so across aspects the grid is reported and not gated on.
     render_aspect = aspect_of(render_size)
     mock_aspect = aspect_of(mock_size)
     aspect_delta = abs(render_aspect - mock_aspect) / render_aspect if render_aspect else 0.0
-    grid_comparable = aspect_delta <= options.aspect_tolerance
+    layout = layout_sizes(
+        render_size, mock_size, options.render_scale, options.mock_scale,
+        aspect_delta <= options.aspect_tolerance,
+        options.aspect_tolerance if options.aspect_tolerance > DEFAULT_ASPECT_TOLERANCE else 0,
+    )
+    grid_comparable = layout["grid_comparable"]
 
     report: Dict[str, object] = {
         "size": [render.width, render.height],
+        "mock_size": list(mock_size),
+        "layout": layout,
         "compared_rows": [top, bottom],
         "aspect": {
             "render": round(render_aspect, 3),
@@ -367,6 +426,10 @@ def compare_images(
             "mock_color": mock_colour,
             "suspect": suspect,
         }
+        if mock_colour is not None and mock_width >= options.min_band_px:
+            contact = edge_contact(render, side, top, bottom, mock_colour)
+            if contact:
+                bands[side]["contact_range_px"] = contact
     report["checks"]["edge_bands"] = bands
 
     letterbox = bool(bands["top"]["suspect"] and bands["bottom"]["suspect"])
@@ -413,10 +476,38 @@ def compare_images(
     bottom_area_bad = sum(1 for cell in bad if cell["row"] >= rows - bottom_band_rows)
     background_ok = all(corner["ok"] for corner in corners.values())
 
+    footer = footer_visibility(render, mock, top, bottom, layout)
+    elements = element_visibility(options.elements, layout)
+    text = text_visibility(render_lines, mock_lines, mock_size, top / render.height,
+                           bottom / render.height, options.ocr)
+    report["checks"].update(footer=footer, elements=elements, text=text)
+    issues = []
+    for side, band in bands.items():
+        if "contact_range_px" in band:
+            issues.append("possible clipping at {} edge, render px {}–{}".format(
+                side, *band["contact_range_px"]
+            ))
+    if footer["suspect"]:
+        issues.append("possible missing or clipped footer")
+    for issue in text["issues"]:
+        issues.append("{} text near mock px {}".format(issue["reason"], issue["mock_rect_px"]))
+    for issue in elements["issues"]:
+        reason = "{} {}".format(issue["id"], issue["reason"])
+        if "overflow_pt" in issue:
+            reason += " " + ", ".join("{} {:g}pt".format(k, v) for k, v in issue["overflow_pt"].items())
+        issues.append(reason)
+
     structural_ok = not letterbox and not pillarbox and background_ok
-    passes = structural_ok and (not grid_comparable or ratio < options.bad_ratio)
+    passes = structural_ok and (not grid_comparable or ratio < options.bad_ratio) and not issues
 
     report["verdict"] = {
+        "mode": "reference" if grid_comparable else "adaptive",
+        "size_source": layout["source"],
+        "text_status": text["status"],
+        "elements_status": elements["status"],
+        "visibility_issues": issues,
+        "review_required": (not passes or not grid_comparable or layout["source"] == "inferred"
+                            or text["status"] != "checked"),
         "label": options.label,
         "letterbox": letterbox,
         "pillarbox": pillarbox,
@@ -434,15 +525,14 @@ def compare_images(
 # --------------------------------------------------------------------------
 
 
-def analyze(render_path: Path, mock_path: Path, options: Options) -> Dict[str, object]:
+def analyze(render_path: Path, mock_path: Path, options: Options, headers: dict,
+            lines: dict) -> Dict[str, object]:
     started = time.time()
     notes = list(options.notes)
 
     sizes: Dict[str, Tuple[int, int]] = {}
     for role, path in (("render", render_path), ("mock", mock_path)):
-        if not path.is_file():
-            raise DiffError("{} not found: {}".format(role, path))
-        width, height, colour_type = png_header(path)
+        width, height, colour_type = headers[path]
         sizes[role] = (width, height)
         if colour_type in ALPHA_COLOR_TYPES:
             # A simulator capture routinely carries alpha and there is nothing to
@@ -464,7 +554,8 @@ def analyze(render_path: Path, mock_path: Path, options: Options) -> Dict[str, o
         render = read_bmp(render_bmp)
         mock_bmp = to_bmp(mock_path, temp, (render.width, render.height), options.match_profile)
         mock = read_bmp(mock_bmp)
-        report = compare_images(render, mock, options, sizes["render"], sizes["mock"])
+        report = compare_images(render, mock, options, sizes["render"], sizes["mock"],
+                                lines.get(render_path), lines.get(mock_path))
 
     report["render"] = str(render_path)
     report["mock"] = str(mock_path)
@@ -485,6 +576,9 @@ def options_from_args(args: argparse.Namespace) -> Options:
         grid=parse_grid(args.grid),
         sample_step=args.sample_step,
         aspect_tolerance=args.aspect_tolerance,
+        render_scale=args.render_scale,
+        mock_scale=args.mock_scale,
+        ocr=args.ocr,
         ignore_top=args.ignore_top,
         ignore_bottom=args.ignore_bottom,
         match_profile=not args.no_color_match,
@@ -506,7 +600,13 @@ def emit(reports: Sequence[Dict[str, object]], args: argparse.Namespace) -> int:
             verdict = report["verdict"]
             aspect = report.get("aspect", {})
             label = verdict["label"] or Path(str(report["render"])).name
-            grid_note = "grid {:.1%}".format(verdict["grid_bad_ratio"])
+            grid_note = "{} ({})  OCR {}  elements {}  grid {:.1%}".format(
+                verdict["mode"], verdict["size_source"], verdict["text_status"],
+                verdict["elements_status"], verdict["grid_bad_ratio"]
+            )
+            if verdict["size_source"] == "explicit":
+                rp, mp = report["layout"]["render_pt"], report["layout"]["mock_pt"]
+                grid_note += "  render {:g}×{:g}pt vs mock {:g}×{:g}pt".format(*rp, *mp)
             if not verdict.get("grid_comparable", True):
                 grid_note += " (not gated: mock {} vs render {} aspect)".format(
                     aspect.get("mock"), aspect.get("render")
@@ -515,12 +615,10 @@ def emit(reports: Sequence[Dict[str, object]], args: argparse.Namespace) -> int:
             if verdict["pass"]:
                 print("PASS  {}  {}".format(label, grid_note))
                 if not verdict.get("grid_comparable", True):
-                    # A bare PASS reads as "all good", and here it does not mean
-                    # that: clipping was measured and deliberately not judged.
-                    print("      bottom band not gated — check content clipping by eye")
+                    print("      check content clipping by eye on this adaptive layout")
                 continue
 
-            reasons = []
+            reasons = list(verdict["visibility_issues"])
             for side in ("left", "right", "top", "bottom"):
                 band = report["checks"]["edge_bands"][side]
                 if band["suspect"]:
@@ -539,8 +637,7 @@ def emit(reports: Sequence[Dict[str, object]], args: argparse.Namespace) -> int:
                 if verdict["grid_bad_ratio"] >= args.bad_ratio:
                     reasons.append("grid {:.1%} over threshold".format(verdict["grid_bad_ratio"]))
             print("FAIL  {}  {}".format(label, "; ".join(reasons) or "verdict false"))
-            if not verdict.get("grid_comparable", True):
-                print("      {}".format(grid_note))
+            print("      {}".format(grid_note))
 
         if args.grid_map:
             for report in reports:
@@ -556,7 +653,7 @@ def emit(reports: Sequence[Dict[str, object]], args: argparse.Namespace) -> int:
                 print("note: {}".format(note), file=sys.stderr)
 
         print("\nBlind to: {}.".format("; ".join(BLIND_TO)))
-        print("Look at every FAIL, and at one PASS per screen — geometry matching is not the design matching.")
+        print("Inspect every FAIL, adaptive or inferred pair, row without OCR and one PASS per screen.")
         if args.out:
             print("Full report: {}".format(args.out))
         print(
@@ -569,11 +666,34 @@ def emit(reports: Sequence[Dict[str, object]], args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def run_pairs(pairs, args) -> int:
+    if not math.isfinite(args.aspect_tolerance) or args.aspect_tolerance < 0:
+        raise DiffError("--aspect-tolerance must be finite and nonnegative")
+    paths = []
+    headers = {}
+    for render, mock, options in pairs:
+        for role, path in (("render", render), ("mock", mock)):
+            if not path.is_file():
+                raise DiffError("{} not found: {}".format(role, path))
+            if path not in headers:
+                headers[path] = png_header(path)
+            if options.ocr != "off":
+                paths.append(path)
+    lines = recognize(paths)
+    return emit([analyze(render, mock, options, headers, lines) for render, mock, options in pairs], args)
+
+
 def run_compare(args: argparse.Namespace) -> int:
     options = options_from_args(args)
     options.label = args.label or ""
-    report = analyze(Path(args.render), Path(args.mock), options)
-    return emit([report], args)
+    if args.elements:
+        try:
+            options.elements = json.loads(Path(args.elements).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise DiffError("cannot read elements: {}".format(error))
+        if not isinstance(options.elements, list):
+            raise DiffError("--elements expects a JSON list")
+    return run_pairs([(Path(args.render), Path(args.mock), options)], args)
 
 
 def run_batch(args: argparse.Namespace) -> int:
@@ -588,7 +708,7 @@ def run_batch(args: argparse.Namespace) -> int:
         raise DiffError("plan must be a non-empty list of {label, render, mock} objects")
 
     base = plan_path.parent if args.relative_to_plan else Path(args.project_root)
-    reports: List[Dict[str, object]] = []
+    pairs = []
     for index, entry in enumerate(plan):
         if not isinstance(entry, dict) or "render" not in entry or "mock" not in entry:
             raise DiffError("plan entry {} needs `render` and `mock`".format(index))
@@ -597,10 +717,17 @@ def run_batch(args: argparse.Namespace) -> int:
         for key in ("ignore_top", "ignore_bottom"):
             if key in entry:
                 setattr(options, key, str(entry[key]))
-        reports.append(
-            analyze(base / str(entry["render"]), base / str(entry["mock"]), options)
-        )
-    return emit(reports, args)
+        for key in ("render_scale", "mock_scale", "elements", "ocr"):
+            if key in entry:
+                if entry[key] is None:
+                    raise DiffError("plan entry {} has null {}".format(index, key))
+                setattr(options, key, entry[key])
+        if options.ocr not in ("auto", "required", "off") or (
+            args.ocr != "auto" and options.ocr != args.ocr
+        ):
+            raise DiffError("plan entry {} has invalid or conflicting OCR mode".format(index))
+        pairs.append((base / str(entry["render"]), base / str(entry["mock"]), options))
+    return run_pairs(pairs, args)
 
 
 def add_common(parser: argparse.ArgumentParser) -> None:
@@ -616,6 +743,10 @@ def add_common(parser: argparse.ArgumentParser) -> None:
         default="0",
         help="Band to exclude from the bottom, px or %% of height (home indicator)",
     )
+    parser.add_argument("--render-scale", type=float, help="Native screenshot pixels per point")
+    parser.add_argument("--mock-scale", type=float, help="Design export pixels per point")
+    parser.add_argument("--ocr", choices=("auto", "required", "off"), default="auto",
+                        help="Use local Apple Vision to check visible text (default auto)")
     parser.add_argument("--grid", default="12x24", help="Grid for the coarse diff (default 12x24)")
     parser.add_argument("--cell-threshold", type=int, default=DEFAULT_CELL_THRESHOLD)
     parser.add_argument("--bad-ratio", type=float, default=DEFAULT_BAD_RATIO)
@@ -662,6 +793,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     compare.add_argument("--render", required=True)
     compare.add_argument("--mock", required=True)
+    compare.add_argument("--elements", help="JSON file of required element measurements in points")
     compare.add_argument("--label", help="Name for this pair in the output")
     add_common(compare)
     compare.set_defaults(handler=run_compare)

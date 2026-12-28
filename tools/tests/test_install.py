@@ -135,6 +135,10 @@ class InstallTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual({entry.name for entry in target.iterdir()}, {name, SHARED, LAYOUT})
                 self.assertFalse(any(entry.is_symlink() for entry in target.rglob("*")))
+                for resource in ("scripts/design_visibility.py", "scripts/recognize_text.swift",
+                                 "references/design-geometry.md"):
+                    self.assertEqual((target / SHARED / resource).read_bytes(),
+                                     (ROOT / "skills" / SHARED / resource).read_bytes())
                 for helper in ("design_geometry.py", "ui_guard.py", "localization_context.py", "xcode_version.py"):
                     command = subprocess.run(
                         [sys.executable, str(target / SHARED / "scripts" / helper), "--help"],
@@ -275,7 +279,7 @@ class InstallTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertFalse((target / SHARED).is_symlink())
                 self.assertFalse((target / "swiftui-adaptivity-check").is_symlink())
-                for helper in ("design_geometry.py", "ui_guard.py", "localization_context.py", "xcode_version.py"):
+                for helper in ("design_geometry.py", "design_visibility.py", "recognize_text.swift", "ui_guard.py", "localization_context.py", "xcode_version.py"):
                     self.assertEqual((target / SHARED / "scripts" / helper).read_bytes(),
                                      (ROOT / "skills" / SHARED / "scripts" / helper).read_bytes())
 

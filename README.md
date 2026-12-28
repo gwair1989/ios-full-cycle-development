@@ -4,7 +4,7 @@
 
 `ios-full-cycle-development` brings 11 skills to Codex and Claude Code for working on existing Swift and SwiftUI apps. Use `ios-change` to take a feature or bug fix from requirements through verification, or call any skill directly. Build screens from a Figma link, a saved FigCraft file or written requirements.
 
-[Download plugin 0.2.0 (ZIP)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.0/ios-full-cycle-development-0.2.0.zip) · [English guide (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.0/best-practices.html) · [Руководство на русском (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.0/best-practices.ru.html)
+[Download plugin 0.2.1 (ZIP)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.1/ios-full-cycle-development-0.2.1.zip) · [English guide (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.1/best-practices.html) · [Руководство на русском (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.1/best-practices.ru.html)
 
 Both guides work offline. Switch between English and Russian without losing your selected prompt, client, form entries or review checklist.
 
@@ -89,6 +89,8 @@ $ios-full-cycle-development:figma-feature-spec List the screens and assets in ~/
 ```
 
 For [FigCraft](skills/_ios-full-cycle-shared/references/figcraft.md), install the official [figcraft-cli](https://github.com/storytold/figcraft/releases) on PATH (tested with 0.21.0) or use a configured headless FigCraft MCP server. Python can list pages and frames without either engine. Full context, references and artwork require an engine. Figma credentials are unnecessary. Omit the frame ID to identify the right container from the local inventory. The reader checks the saved document’s SHA-256 and the scope of mapped nodes. Save any editor changes before resuming.
+
+[Design comparison](skills/_ios-full-cycle-shared/references/design-geometry.md) uses screen sizes in points. At other sizes it checks whether required content remains visible when the layout adapts. Local Apple Vision can flag missing text inside artwork. Measured bounds reveal which edge clips a control and by how much. Review flagged regions on the original screenshots.
 
 ## Install individual skills
 

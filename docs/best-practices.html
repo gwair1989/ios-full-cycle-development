@@ -230,7 +230,7 @@ footer .row{flex-wrap:wrap}
 <main>
   <div class="hero">
     <div>
-      <div class="eyebrow" data-alt="Руководство · v0.2.0">Developer guide · v0.2.0</div>
+      <div class="eyebrow" data-alt="Руководство · v0.2.1">Developer guide · v0.2.1</div>
       <h1><span data-alt="От задачи до">From a task to</span> <br><span data-alt="проверенного кода">tested code</span></h1>
       <p data-alt="Как вести разработку iOS-приложения в Codex и Claude Code. Разберём один сценарий от макета до теста и подберём команды для вашей задачи.">Build an iOS feature with Codex or Claude Code. Follow a search screen from Figma to a passing test, then adapt a prompt to your own project.</p>
       <div class="actions"><a class="btn" href="#commands"><span data-alt="Выбрать команду">Build a prompt</span> <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a><a class="link" href="#install" data-alt="Как установить">How to install</a></div>
@@ -306,7 +306,7 @@ footer .row{flex-wrap:wrap}
   </section>
   <section id="install">
     <div class="eyebrow" data-alt="02 / Установка">02 / Installation</div><h2 data-alt="Первый запуск">Get started</h2>
-    <p class="lead"><span data-alt="Распакуйте">Extract the</span> <a href="https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.0/ios-full-cycle-development-0.2.0.zip" data-alt="ZIP версии 0.2.0">v0.2.0 ZIP</a> <span data-alt="в постоянный каталог. В терминале перейдите в папку с">to a directory you can keep. In a terminal, open the folder that contains</span> <code>plugin.json</code> <span data-alt="и выполните команды для своего клиента.">and run the commands for your client.</span></p>
+    <p class="lead"><span data-alt="Распакуйте">Extract the</span> <a href="https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.1/ios-full-cycle-development-0.2.1.zip" data-alt="ZIP версии 0.2.1">v0.2.1 ZIP</a> <span data-alt="в постоянный каталог. В терминале перейдите в папку с">to a directory you can keep. In a terminal, open the folder that contains</span> <code>plugin.json</code> <span data-alt="и выполните команды для своего клиента.">and run the commands for your client.</span></p>
     <div class="install-grid">
       <div class="snippet"><div class="toolbar"><strong>Codex</strong><button type="button" class="copy" data-copy="codex-install" aria-label="Copy the Codex installation commands" data-alt-aria-label="Скопировать установку для Codex" data-alt="Копировать">Copy</button></div>
         <pre id="codex-install" tabindex="0"><code>codex plugin marketplace add "$PWD"
@@ -428,7 +428,7 @@ List defects in order of severity, with affected files and steps to reproduce. L
   </section>
   <section class="print-only" id="printRecipes"></section>
 </main>
-<footer><div class="row"><span>iOS Full Cycle Development · 0.2.0</span><div class="inline"><a href="https://github.com/gwair1989/ios-full-cycle-development/blob/v0.2.0/README.md" data-alt-href="https://github.com/gwair1989/ios-full-cycle-development/blob/v0.2.0/README.ru.md" data-alt="README на русском">English README</a><a href="https://github.com/gwair1989/ios-full-cycle-development/releases/tag/v0.2.0" data-alt="Релиз на GitHub">GitHub release</a><a href="#top" data-alt="Наверх ↑">Back to top ↑</a></div></div></footer>
+<footer><div class="row"><span>iOS Full Cycle Development · 0.2.1</span><div class="inline"><a href="https://github.com/gwair1989/ios-full-cycle-development/blob/v0.2.1/README.md" data-alt-href="https://github.com/gwair1989/ios-full-cycle-development/blob/v0.2.1/README.ru.md" data-alt="README на русском">English README</a><a href="https://github.com/gwair1989/ios-full-cycle-development/releases/tag/v0.2.1" data-alt="Релиз на GitHub">GitHub release</a><a href="#top" data-alt="Наверх ↑">Back to top ↑</a></div></div></footer>
 <div id="notice" role="status" aria-live="polite"></div>
 <script>
 'use strict';
@@ -645,15 +645,15 @@ const recipes = [
   {id: "compare", group: 3, skill: "figma-design-compare",
     en: {
       title: "Compare the UI with a design",
-      prompt: "Compare the search error state with {url}. Check spacing, text, colors, artwork and button placement at the same screen size. Record the design version, include side-by-side images and rank the differences by severity. Report only. Make no edits.",
+      prompt: "Compare the search error state with {url} at the design size and on the smallest and largest supported devices. Check spacing, text, colors, artwork and button placement. Distinguish reflow from clipping. Include the design version, paired images and the affected elements. Rank differences by severity. Make no edits.",
       result: "The report includes image pairs, differences and a clear list of any cases left unchecked.",
-      hint: "Attach native screenshots or describe how to reach the screen. Specify the device and acceptable deviations."
+      hint: "Attach full-resolution screenshots with device and scale or describe how to reach the screen. Identify labels and controls that must stay visible together."
     },
     ru: {
       title: "Сравнить реализацию с макетом",
-      prompt: "Сравни состояние ошибки поиска с {url}. Сверь отступы, текст, цвета, графику и положение кнопки на том же размере. Укажи версию макета, приложи пары изображений и ранжируй различия. Только отчёт, без исправлений.",
+      prompt: "Сравни состояние ошибки поиска с {url} на размере макета, самом маленьком и самом большом поддерживаемых экранах. Проверь отступы, текст, цвета, графику и положение кнопки. Отдели переносы строк от обрезки. Укажи версию макета, приложи пары изображений и ранжируй различия. Только отчёт, без исправлений.",
       result: "Отчёт с проверенными парами, отклонениями и явно отмеченными непроверенными случаями.",
-      hint: "Приложите нативные снимки или дайте маршрут к экрану, укажите устройство и разрешённые отклонения."
+      hint: "Приложите снимки в исходном разрешении с моделью устройства и масштабом или опишите путь к экрану. Уточните, какие подписи и кнопки должны быть видны одновременно."
     }
   },
   {id: "adaptive", group: 3, skill: "swiftui-adaptivity-check",
@@ -791,7 +791,7 @@ for (const id of ['task', 'design']) $(id).addEventListener('input', update);
 for (const row of $('directory').rows) {
   const skill = row.querySelector('code');
   const link = document.createElement('a');
-  link.href = 'https://github.com/gwair1989/ios-full-cycle-development/blob/v0.2.0/skills/' + skill.textContent + '/SKILL.md';
+  link.href = 'https://github.com/gwair1989/ios-full-cycle-development/blob/v0.2.1/skills/' + skill.textContent + '/SKILL.md';
   skill.replaceWith(link);
   link.append(skill);
   const example = document.createElement('button');

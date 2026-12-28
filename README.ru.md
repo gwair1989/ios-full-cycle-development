@@ -4,7 +4,7 @@
 
 `ios-full-cycle-development` объединяет подготовку существующего iOS-проекта, разработку на Swift и SwiftUI и проверку результата в Codex и Claude Code. Выберите `ios-change` для задачи целиком или вызовите любой из 11 навыков напрямую. Для работы над интерфейсом передайте ссылку Figma, файл FigCraft или текстовые требования.
 
-[Скачать плагин 0.2.0 (ZIP)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.0/ios-full-cycle-development-0.2.0.zip) · [Руководство на русском (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.0/best-practices.ru.html) · [English (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.0/best-practices.html)
+[Скачать плагин 0.2.1 (ZIP)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.1/ios-full-cycle-development-0.2.1.zip) · [Руководство на русском (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.1/best-practices.ru.html) · [English (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.1/best-practices.html)
 
 Оба руководства работают без интернета. При переключении языка сохраняются выбранный сценарий, клиент, данные в полях и отметки в чек-листе.
 
@@ -89,6 +89,8 @@ $ios-full-cycle-development:figma-feature-spec Опиши экраны и рес
 ```
 
 Для [FigCraft](skills/_ios-full-cycle-shared/references/figcraft.md) добавьте официальный [figcraft-cli](https://github.com/storytold/figcraft/releases) в PATH или подключите FigCraft MCP в режиме headless. Проверено с CLI 0.21.0. Список страниц и фреймов можно получить через Python. Для чтения свойств, рендера и экспорта нужен CLI или MCP. Доступ к Figma не требуется. Если ID неизвестен, укажите файл и опишите нужный экран. Агент найдёт подходящие фреймы. При продолжении он сверит SHA-256 документа и принадлежность узлов выбранному фрейму. Сохраните изменения в редакторе перед продолжением.
+
+[Сравнение с макетом](skills/_ios-full-cycle-shared/references/design-geometry.md) учитывает размеры экранов в пунктах. При смене размера пайплайн проверяет видимость обязательных элементов. Apple Vision локально ищет пропавшие подписи, в том числе внутри иллюстраций. По замерам границ можно определить сторону и величину обрезки. Подозрительные места проверяют на исходных снимках.
 
 ## Если нужны только отдельные навыки
 

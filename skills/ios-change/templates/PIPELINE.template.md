@@ -36,7 +36,7 @@
 | `ui-plan-validation` | `scripts/ui_plan.py` | `script / repo-internal` | pinned | `ready` | 1, 3, 7 |
 | `layout-color-guard` | `<project guard / shared ui_guard.py>` | `script / <project / repo-internal>` | | `todo` | 3, 8 |
 | `manifest-read` | `scripts/manifest.py` | `script / repo-internal` | pinned | `ready` | resume, 1–8 |
-| `screenshot-geometry` | `<shared-root>/scripts/design_geometry.py` | `script / repo-internal` | pinned (needs `sips`) | `todo` | 5, 6 |
+| `screenshot-geometry` | `<shared-root>/scripts/design_geometry.py` | `script / repo-internal` | pinned (`sips`, optional local Vision via `xcrun swift`) | `todo` | 5, 6 |
 | `design-source-read` | <selected reader> | <script / CLI / MCP and origin> | <provider check> | `todo` | 1, 2, 3, 5, 8 |
 | `design-to-code-workflow` | | `<skill / mcp-resource> / <vendor-official / third-party>` | | `todo` | 1, 3 |
 | `platform-design-translator` | | | | `todo` | 3 |
@@ -284,7 +284,7 @@ source, while this table is the pipeline summary.
 
 > Report: `<path>`; companion result: `<passed / failed / blocked>` at `<TS>`
 > Mechanical result: `<actual SCREENSHOT_DIFF_CLEAN / SCREENSHOT_DIFF_DIRTY / not-run with reason>`
-> Reviewed evidence / measured edge invariants / required physical coverage: `<report rows>`
+> Reviewed evidence / measured edge invariants / clipping findings / required physical coverage: `<report rows>`
 
 | Screen | Device / display / posture | Appearance (system → expected app → observed app) | Content size | Locale / direction | Orientation | Geometry check | Status | Evidence |
 |--------|--------|------------|--------------|--------------------|-------------|----------------|--------|----------|
@@ -309,6 +309,7 @@ Statuses: `open` / `answered` / `resolved-from-docs` (name where it was found: s
 | | `<report path of the bound visual-comparison tool>/<FEATURE>/...` | `<393×852 + 375×667>` | `<pass / fail / not-run>` | `<which pair, and why that one>` | | |
 
 Import coverage, findings and actual geometry markers/fallbacks from `figma-design-compare`.
+Link each pair to its logical sizes, comparison mode, text and bounds checks and reviewed findings.
 Its completion criteria and the shared Layout/Colors contracts are authoritative; keep the report's
 reviewed pair identifiers in `Looked at by eye` rather than treating a helper marker as visual review.
 

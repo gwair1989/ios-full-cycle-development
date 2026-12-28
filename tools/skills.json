@@ -1,7 +1,7 @@
 {
   "_ios-full-cycle-shared": {
     "requires": [],
-    "files": ["scripts/agent.py", "scripts/probe.py", "scripts/git_preflight.py", "scripts/xcode_version.py", "scripts/design_geometry.py", "scripts/figcraft.py", "scripts/design_sources.py", "references/design-source.md", "references/figcraft.md", "references/figma-mcp-acquisition.md", "scripts/visual_regression.py", "scripts/localization_context.py", "scripts/ui_guard.py", "scripts/check_problems.py", "scripts/install_tools.py", "references/xcode-capabilities.md", "references/build-commands.md", "references/git-workflow.md", "assets/project-workflow.md", "config/agent-build.example.json", "config/test-regime.example.json"]
+    "files": ["scripts/agent.py", "scripts/probe.py", "scripts/git_preflight.py", "scripts/xcode_version.py", "scripts/design_geometry.py", "scripts/design_visibility.py", "scripts/recognize_text.swift", "references/design-geometry.md", "scripts/figcraft.py", "scripts/design_sources.py", "references/design-source.md", "references/figcraft.md", "references/figma-mcp-acquisition.md", "scripts/visual_regression.py", "scripts/localization_context.py", "scripts/ui_guard.py", "scripts/check_problems.py", "scripts/install_tools.py", "references/xcode-capabilities.md", "references/build-commands.md", "references/git-workflow.md", "assets/project-workflow.md", "config/agent-build.example.json", "config/test-regime.example.json"]
   },
   "prepare-ios-project": {
     "requires": ["_ios-full-cycle-shared"],

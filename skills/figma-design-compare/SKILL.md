@@ -52,18 +52,24 @@ COL-06/07 in the [Colors contract](../_ios-full-cycle-shared/references/colors-c
    ```bash
    python3 <shared-root>/scripts/design_geometry.py compare \
      --render <native-render.png> --mock <pinned-frame.png> \
+     --render-scale <capture-px-per-pt> --mock-scale <export-px-per-pt> \
      --label "<screen>/<state>/<device>" \
      --ignore-top <status-bar> --ignore-bottom <home-indicator> \
      --out <artifact-root>/reports/diff-<pair>.json
    ```
 
-   The helper normalizes the mock. Different aspect ratios leave the structural grid ungated;
-   this diagnostic cannot prove adaptation. Without `sips`, mark geometry `not-run` and review
-   every pair visually under the same rules.
-5. Visually compare every `FAIL`, one content-dense `PASS` pair per screen, and **every
-   non-reference pair regardless of mechanical result**. Use an available specialized reviewer
+   Follow [design geometry](../_ios-full-cycle-shared/references/design-geometry.md) for scales,
+   narrow masks and measured elements. Verify the real point dimensions. The grid gates only
+   matching sizes. Across sizes check the intended insets, wrapping, footer and visibility of
+   required controls and artwork contents. Supply measured frames and clipping ancestors with
+   `--elements` when available. Record missing measurements and local OCR coverage. Without
+   `sips`, mark geometry `not-run` and review every pair visually.
+5. Visually compare every `FAIL`, inferred size and row lacking OCR, one content-dense `PASS`
+   pair per screen, and **every non-reference pair regardless of mechanical result**.
+   Use an available specialized reviewer
    or inspect images directly; never route review back into this skill. Check typeface, icons,
-   copy and subtle colors as well as geometry: the script cannot verify them.
+   copy and subtle colors. Inspect every flagged mock region against the original capture.
+   Separate content loss from deliberate reflow, changed state, translation and OCR errors.
 6. Apply shared inset tolerance, relational geometry and system-owned root-shape rules. Confirm
    intended equal-edge relations on the non-reference size with the shared tolerance. Explain
    contract-required deviations. For authorized fixes, fix causes, recapture and recompare.

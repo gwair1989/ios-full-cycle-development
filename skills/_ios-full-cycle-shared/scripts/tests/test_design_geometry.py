@@ -93,6 +93,10 @@ def native_rows(width: int, height: int, count: int, inset: int = 16, top: int =
 
 
 def run(*args: str) -> subprocess.CompletedProcess:
+    # Synthetic rectangles do not need the Swift runtime. The OCR smoke
+    # test explicitly opts in, text matching has its own deterministic suite.
+    if "--ocr" not in args:
+        args = (*args, "--ocr", "off")
     return subprocess.run(
         [sys.executable, str(CLI), *args], text=True, capture_output=True, check=False
     )
@@ -217,16 +221,50 @@ class TestDefectDetection(ScreenshotDiffTestCase):
         self.assertGreater(verdict["bottom_area_diff_cells"], 0)
         self.assertFalse(verdict["pass"])
 
-    def test_clipping_across_aspects_is_reported_but_not_gated(self) -> None:
-        # Honest limitation: across device classes a legitimately adapted screen
-        # also differs in the bottom band, so this cannot gate. Stage 6 covers it
-        # by requiring eyes on the smallest device.
+    def test_lost_footer_fails_even_when_grid_is_diagnostic(self) -> None:
         self.clipped_mock()
 
         verdict = self.verdict(self.render)
 
         self.assertFalse(verdict["grid_comparable"])
-        self.assertTrue(verdict["pass"])
+        self.assertFalse(verdict["pass"])
+        self.assertIn("footer", verdict["visibility_issues"][0])
+
+    def test_moved_footer_survives_but_clipped_fragment_fails(self) -> None:
+        self.clipped_mock()
+        body = scaled_box(*RENDER_SIZE, 0.13, 0.87, 0.12, 0.55)
+        def with_bar(start, end):
+            footer = scaled_box(*RENDER_SIZE, 0.1, 0.9, start, end)
+            return lambda x, y: body(x, y) if y < RENDER_SIZE[1] * 0.6 else footer(x, y)
+        render = self.render_with("adapted.png", with_bar(0.64, 0.75))
+        fragment = self.render_with("fragment.png", with_bar(0.97, 1))
+        flags = ("--render-scale", "1", "--mock-scale", "1")
+        self.assertTrue(self.verdict(render, *flags)["pass"])
+        self.assertFalse(self.verdict(fragment, *flags)["pass"])
+
+    def test_new_nontext_edge_contact_fails_even_without_ocr_or_frames(self) -> None:
+        for side, box in (("left", (-0.1, 0.8, 0.3, 0.5)), ("right", (0.2, 1.1, 0.3, 0.5)),
+                          ("top", (0.2, 0.8, -0.1, 0.5)), ("bottom", (0.2, 0.8, 0.4, 1.1))):
+            with self.subTest(side=side):
+                render = self.render_with(side + ".png", scaled_box(*RENDER_SIZE, *box))
+                verdict = self.verdict(render)
+                self.assertFalse(verdict["pass"])
+                self.assertIn(side + " edge", verdict["visibility_issues"][0])
+                self.assertFalse(verdict["grid_comparable"])
+
+    def test_a_mask_cutting_across_a_visible_item_is_not_a_screen_edge(self) -> None:
+        render = self.render_with("item.png", scaled_box(*RENDER_SIZE, 0.25, 0.75, 0.04, 0.5))
+        self.assertTrue(self.verdict(render, "--ignore-top", "6%")["pass"])
+
+    def test_element_clipped_by_parent_reports_side_and_points(self) -> None:
+        path = self.root / "elements.json"
+        path.write_text(json.dumps([{"id": "icon", "frame": [40, 48, 60, 44],
+                                     "clip": [40, 48, 60, 32]}]), encoding="utf-8")
+        result = self.compare(self.mock, "--render-scale", "1", "--mock-scale", "1",
+                              "--elements", str(path))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("icon clipped bottom 12pt", result.stdout)
+        self.assertIn("SCREENSHOT_DIFF_DIRTY", result.stdout)
 
     def test_failure_output_names_the_reasons(self) -> None:
         width, height = RENDER_SIZE
@@ -273,10 +311,19 @@ class TestAspectAwareness(ScreenshotDiffTestCase):
         self.assertIn("not gated", result.stdout)
         self.assertIn("aspect", result.stdout)
 
-    def test_a_pass_across_aspects_says_clipping_was_not_judged(self) -> None:
+    def test_a_pass_across_aspects_still_requires_review(self) -> None:
         result = self.compare(self.native_render(RENDER_SIZE, count=7))
 
         self.assertIn("check content clipping by eye", result.stdout)
+
+    def test_larger_device_near_identical_aspect_keeps_native_metrics(self) -> None:
+        render = self.native_render((430, 932), count=8)
+        for flags in ((), ("--render-scale", "1", "--mock-scale", "1")):
+            verdict = self.verdict(render, *flags)
+            self.assertEqual(verdict["mode"], "adaptive")
+            self.assertGreater(verdict["grid_bad_ratio"], 0.05)
+            self.assertTrue(verdict["review_required"])
+            self.assertTrue(verdict["pass"])
 
     def test_a_fixed_canvas_still_fails_across_aspects(self) -> None:
         width, height = RENDER_SIZE
@@ -379,6 +426,17 @@ class TestIgnoreBands(ScreenshotDiffTestCase):
 
 
 class TestReportingAndPlumbing(ScreenshotDiffTestCase):
+    @unittest.skipUnless(shutil.which("xcrun"), "local Vision runtime requires Xcode")
+    def test_swift_ocr_bridge_on_synthetic_input(self) -> None:
+        verdict = self.verdict(self.mock, "--ocr", "required")
+        self.assertEqual(verdict["text_status"], "no-reference-text")
+        self.assertTrue(verdict["review_required"])
+
+    def test_incomplete_scales_are_a_usage_error(self) -> None:
+        result = self.compare(self.render, "--render-scale", "3")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("mock_scale", result.stderr)
+
     def test_out_writes_the_full_report_and_stdout_stays_short(self) -> None:
         out = self.root / "reports" / "diff.json"
         result = self.compare(self.render, "--out", str(out))
@@ -458,6 +516,29 @@ class TestReportingAndPlumbing(ScreenshotDiffTestCase):
 
 
 class TestBatch(ScreenshotDiffTestCase):
+    def test_batch_scales_and_required_visibility_are_per_row(self) -> None:
+        item = {"mock": self.mock.name, "render": self.mock.name, "mock_scale": 1}
+        plan = self.root / "plan.json"
+        plan.write_text(json.dumps([
+            dict(item, label="A", render_scale=1),
+            dict(item, label="B", render_scale=2, elements=[{"id": "label", "frame": None}]),
+        ]), encoding="utf-8")
+        result = run("batch", "--plan", str(plan), "--relative-to-plan", "--format", "json")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        reference, adaptive = json.loads(result.stdout)
+        self.assertTrue(reference["pass"])
+        self.assertTrue(reference["grid_comparable"])
+        self.assertFalse(adaptive["grid_comparable"])
+        self.assertEqual(adaptive["visibility_issues"], ["label missing"])
+        self.assertEqual(adaptive["text_status"], "off")
+
+    def test_plan_cannot_silently_downgrade_required_ocr(self) -> None:
+        plan = self.root / "plan.json"
+        plan.write_text(json.dumps([{"render": "a", "mock": "b", "ocr": "off"}]))
+        result = run("batch", "--plan", str(plan), "--ocr", "required")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("conflicting OCR", result.stderr)
+
     def test_batch_runs_every_pair_and_fails_if_any_pair_fails(self) -> None:
         width, height = RENDER_SIZE
         inner = scaled_box(width, height, 0.22, 0.78, 0.23, 0.74)

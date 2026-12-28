@@ -69,14 +69,19 @@ Unknown support boundaries are a coverage question; one reference device cannot 
        --out <artifact-root>/reports/matrix-result.json
      ```
 
-     Items are `{label, render, mock, ignore_top, ignore_bottom}`. Record actual markers/JSON.
+     Use the [design geometry plan](../_ios-full-cycle-shared/references/design-geometry.md).
+     Record `render_scale` and `mock_scale` per pair using native pixels per point. Include
+     measured `elements` for required labels, icons and controls when available. Check clipping
+     parents inside artwork as well as the viewport. Record actual markers, JSON, OCR coverage
+     and any missing measurements. Compare the structural grid only at matching logical sizes.
      Follow the [design source contract](../_ios-full-cycle-shared/references/design-source.md) only when fetching new evidence.
    - **No matching design/mock, or no `sips`:** mark geometry `not-run` with its reason. Inspect **every
      row** against native bounds/project invariants. Do not fabricate a design from another render,
      stretch a reference-device capture into a mock, or emit a mechanical clean marker.
      Direct review is a complete supported validation path.
-4. Apply LAY-11 manual coverage to mechanically checked rows. Its cross-aspect clipping limits
-   remain binding; inspect truncation/reflow, overlap and control placement. Verify intended edge
+4. Apply LAY-11 manual coverage to mechanically checked rows. Inspect every adaptive pair,
+   inferred size, OCR gap and flagged region for truncation, reflow, overlap and control placement.
+   Confirm content loss against the original images before reporting a defect. Verify intended edge
    relations on smallest/largest targets and the system-owned root shape, including oversized
    decoration, under shared rules. For screens intended to fit without scrolling, verify that
    all required content and controls are visible together on the smallest supported device.

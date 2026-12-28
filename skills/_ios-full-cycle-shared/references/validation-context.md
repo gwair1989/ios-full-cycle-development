@@ -70,6 +70,10 @@ Write one Markdown report with:
 - One row per screen/state/configuration: target; native capture source, dimensions, display/posture if applicable and path;
   mechanical command/result/JSON path or explicit `not-run` reason; reviewed evidence, findings,
   required measurements and final status.
+- For [design geometry](design-geometry.md), include both scales and point sizes, reference or
+  adaptive mode, text and bounds coverage, and the disposition of each visibility flag. Identify
+  the affected element or mock region, clipping side and overflow in points where measured.
+  Distinguish confirmed defects, intended adaptations and inconclusive evidence.
 - For preview rows, include verified destination/runtime, preview file/name/state, effective
   overrides, provider/Xcode build and freshness per [Preview evidence](xcode-capabilities.md#preview-evidence).
   Distinguish preview renders from running-app captures; unavailable required overrides leave

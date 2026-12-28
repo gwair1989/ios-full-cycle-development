@@ -56,7 +56,7 @@ class PackageTests(unittest.TestCase):
     def test_validation_helpers_have_one_canonical_copy(self):
         shared = ROOT / "skills" / "_ios-full-cycle-shared"
         self.assertFalse((shared / "SKILL.md").exists())
-        for helper in ("visual_regression.py", "design_geometry.py", "git_preflight.py", "probe.py", "agent.py", "ui_guard.py", "localization_context.py", "xcode_version.py"):
+        for helper in ("visual_regression.py", "design_geometry.py", "design_visibility.py", "recognize_text.swift", "git_preflight.py", "probe.py", "agent.py", "ui_guard.py", "localization_context.py", "xcode_version.py"):
             self.assertEqual(list((ROOT / "skills").rglob(helper)), [shared / "scripts" / helper])
 
 
