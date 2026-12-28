@@ -1,6 +1,6 @@
 # Adapter: Claude Code
 
-Maps the core capabilities (`../SKILL.md`) onto Claude Code tools.
+Maps the core capabilities (`../../SKILL.md`) onto Claude Code tools.
 
 ## Capability map
 
@@ -14,9 +14,9 @@ Maps the core capabilities (`../SKILL.md`) onto Claude Code tools.
 | Ask the user | `AskUserQuestion`, batches of ≤4 questions per call; more than that → several calls |
 | Subagent explorer | `Explore` (saved Figma evidence and comparison) / `caveman:cavecrew-investigator` (code search) |
 | Subagent worker | `general-purpose` with an explicit list of assigned files |
-| Separate worktree only | Follow [workspace selection](../references/workspace-selection.md). Reuse existing checkouts. Use `EnterWorktree` only if it honors the selected external path and branch, otherwise use verified `git worktree add`. |
+| Separate worktree only | Follow [workspace selection](../workspace-selection.md). Reuse existing checkouts. Use `EnterWorktree` only if it honors the selected external path and branch, otherwise use verified `git worktree add`. |
 | Show/set build defaults | read the project's effective settings and runner selection. With XcodeBuildMCP as the selected builder, inspect `session_show_defaults` before any scoped `session_set_defaults`. When that provider owns selection, pin the verified `simulatorId` and clear the name |
-| Build / test / run | [Command order](../../_ios-full-cycle-shared/references/xcode-capabilities.md#discovery) per operation. Follow explicit user instructions, project rules and suitable scripts or wrappers before MCP and direct system commands. |
+| Build / test / run | [Command order](../../../_ios-full-cycle-shared/references/xcode-capabilities.md#discovery) per operation. Follow explicit user instructions, project rules and suitable scripts or wrappers before MCP and direct system commands. |
 | List simulators | selected provider's actual destination list; with XcodeBuildMCP, `list_sims` and `simulatorId` (UDID) in defaults |
 | Simulator UI input | independently discover observation/input/capture tools; XcodeBuildMCP's `snapshot_ui` → `tap`/`swipe` uses `elementRef`, other providers follow their own schema |
 | Preview rendering | independently discover Apple `RenderPreview` or another rendering route; verify destination/configuration per shared Xcode capabilities |
@@ -30,7 +30,7 @@ Maps the core capabilities (`../SKILL.md`) onto Claude Code tools.
 
 ## Role bindings
 
-Roles come from `../references/capability-discovery.md`. Only the pinned rows are fixed; every other row lists **candidates commonly registered in a Claude Code catalog** — verify each against this run's listing before use, and bind a better-matching or newer entry when the sweep finds one.
+Roles come from `../capability-discovery.md`. Only the pinned rows are fixed; every other row lists **candidates commonly registered in a Claude Code catalog** — verify each against this run's listing before use, and bind a better-matching or newer entry when the sweep finds one.
 
 | Stage | Role | Candidates seen in Claude Code catalogs | Fallback |
 |---|---|---|---|
@@ -51,11 +51,11 @@ Roles come from `../references/capability-discovery.md`. Only the pinned rows ar
 | 0, 2–8 | `build-run` | user-directed or project commands and wrappers | compatible Apple Xcode MCP or XcodeBuildMCP, then permitted direct CLI |
 
 The optional Xcode roles and fallback rules live in
-[capability discovery](../references/capability-discovery.md); apply
-[Xcode capabilities](../../_ios-full-cycle-shared/references/xcode-capabilities.md#discovery)
+[capability discovery](../capability-discovery.md); apply
+[Xcode capabilities](../../../_ios-full-cycle-shared/references/xcode-capabilities.md#discovery)
 before selecting a provider. Tool names above are examples; neither Apple MCP nor XcodeBuildMCP
 is required when the project has another working route.
 
 Stage 3 context stays `clientLanguages=swift`, `clientFrameworks=swiftui`; the exact mapping label goes only into `codeConnectLabel` of a separate `get_code_connect_map`.
 
-Use the [shared preflight checks](../references/capability-discovery.md#preflight-checks).
+Use the [shared preflight checks](../capability-discovery.md#preflight-checks).

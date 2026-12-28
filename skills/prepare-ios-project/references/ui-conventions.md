@@ -10,7 +10,7 @@ During full preparation, cover the five areas below. For a focused documentation
 | Colors | Palette and semantic names, how views access colors, system and brand roles, appearance variants, permitted literals and existing validation commands. |
 | Images | Asset catalogs and owning bundles, namespaces, naming and accessors, formats, scales, rendering modes and variants. |
 
-Keep existing guides authoritative. Put missing guidance in the existing engineering profile or project instructions and link to each rule once. A single section can cover all five areas. Describe a code-only pattern as an observation with a source, and mark an undecided rule as open. If an area does not apply, give a brief reason. Do not invent defaults, create a design system, migrate resources or change UI as part of this inventory. Resolve accessibility separately using [the saved policy and defaults](accessibility.md).
+Keep existing guides authoritative. Put missing guidance in the existing engineering profile or project instructions and link to each rule once. A single section can cover all five areas. Describe a code-only pattern as an observation with a source, and mark an undecided rule as open. If an area does not apply, give a brief reason. Do not invent defaults, create a design system, migrate resources or change UI as part of this inventory. Resolve accessibility separately using [the saved policy and defaults](../../_ios-full-cycle-shared/references/accessibility.md).
 
 ## App appearance
 

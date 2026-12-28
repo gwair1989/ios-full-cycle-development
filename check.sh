@@ -13,8 +13,6 @@ export PYTHONDONTWRITEBYTECODE=1
 cd "$(dirname "$0")" || exit 1
 
 REPO_ROOT="$(pwd -P)"
-TESTS_DIR="$REPO_ROOT/skills/ios-change/scripts/tests"
-SHARED_TESTS_DIR="$REPO_ROOT/skills/_ios-full-cycle-shared/scripts/tests"
 QUICK=0
 FAILED=()
 
@@ -39,7 +37,8 @@ interpreters() {
 }
 
 while IFS=$'\t' read -r interpreter version; do
-  for suite in "$TESTS_DIR" "$SHARED_TESTS_DIR"; do
+  for skill in ios-change _ios-full-cycle-shared swiftui-compact-layout; do
+    suite="$REPO_ROOT/skills/$skill/scripts/tests"
     step "Tests in $suite — Python $version ($interpreter)"
     "$interpreter" -B -m unittest discover -s "$suite"
     record $? "$suite (python $version)"
@@ -51,7 +50,7 @@ done < <(interpreters)
 
 step "Device screenshot evidence recorder — Node.js 22+"
 if command -v node >/dev/null 2>&1 && node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)'; then
-  node --test "$REPO_ROOT/skills/device-usage/scripts/capture-evidence.test.mjs"
+  node --test "$REPO_ROOT/skills/device-usage/scripts/tests/capture-evidence.test.mjs"
   record $? "capture-evidence.test.mjs"
 else
   printf '%s\n' "Node.js 22+ is required to run the device evidence helper tests." >&2

@@ -24,7 +24,7 @@ comparison sheet may have a different scale from the source device.
 
 ### Optional debug frames
 
-In an authorized debug build or preview, temporarily include [LayoutFrameProbe.swift](LayoutFrameProbe.swift)
+In an authorized debug build or preview, temporarily include [LayoutFrameProbe.swift](../assets/LayoutFrameProbe.swift)
 (iOS 17+). Mark the actual slots after sizing and before external padding. Put one report on
 their common viewport. Keep both modifier uses inside debug-only code and remove after inspection.
 

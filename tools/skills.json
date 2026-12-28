@@ -3,11 +3,23 @@
     "requires": [],
     "files": ["scripts/agent.py", "scripts/probe.py", "scripts/git_preflight.py", "scripts/xcode_version.py", "scripts/design_geometry.py", "scripts/visual_regression.py", "scripts/localization_context.py", "scripts/ui_guard.py", "scripts/check_problems.py", "scripts/install_tools.py", "references/xcode-capabilities.md", "references/build-commands.md", "references/git-workflow.md", "assets/project-workflow.md", "config/agent-build.example.json", "config/test-regime.example.json"]
   },
-  "prepare-ios-project": { "requires": ["_ios-full-cycle-shared"] },
+  "prepare-ios-project": {
+    "requires": ["_ios-full-cycle-shared"],
+    "files": [
+      "references/hosts.md", "references/documents.md", "references/ci.md", "references/codemagic.md",
+      "references/localization.md", "references/ui-conventions.md", "references/ui-guard.md",
+      "references/acceptance.md", "references/acceptance-project.md", "references/acceptance-tooling.md",
+      "references/acceptance-ui.md", "assets/ci/codemagic.example.yaml"
+    ]
+  },
   "prepare-ios-tests": { "requires": ["_ios-full-cycle-shared"], "files": ["references/diagnosis.md", "references/install.md"] },
   "ios-change": {
     "requires": ["_ios-full-cycle-shared", "figma-feature-spec", "import-figma-assets", "figma-design-compare", "swiftui-adaptivity-check", "swiftui-adaptive-layout", "swiftui-compact-layout"],
-    "files": ["scripts/manifest.py", "scripts/ui_plan.py", "references/figma.md", "templates/PIPELINE.template.md", "templates/UI_PLAN.template.json"]
+    "files": [
+      "scripts/manifest.py", "scripts/ui_plan.py", "references/figma.md", "references/strings-workflow.md",
+      "references/adapters/codex.md", "references/adapters/claude-code.md",
+      "templates/PIPELINE.template.md", "templates/PIPELINE.local.template.md", "templates/UI_PLAN.template.json"
+    ]
   },
   "figma-full-cycle": { "requires": ["ios-change"] },
   "figma-feature-spec": { "requires": ["swiftui-adaptive-layout"], "files": ["templates/SPEC.template.md"] },
@@ -15,6 +27,12 @@
   "figma-design-compare": { "requires": ["_ios-full-cycle-shared", "swiftui-adaptive-layout"] },
   "swiftui-adaptivity-check": { "requires": ["_ios-full-cycle-shared", "swiftui-adaptive-layout"] },
   "swiftui-adaptive-layout": { "requires": [], "files": ["references/layout-rules.md"] },
-  "swiftui-compact-layout": { "requires": [], "files": ["scripts/height_budget.py", "references/measurement.md", "references/paywall-p2.md", "references/LayoutFrameProbe.swift"] },
+  "swiftui-compact-layout": {
+    "requires": [],
+    "files": [
+      "scripts/height_budget.py", "scripts/artwork_bounds.swift", "references/measurement.md",
+      "references/paywall-p2.md", "assets/LayoutFrameProbe.swift", "assets/TextFitProbe.swift"
+    ]
+  },
   "device-usage": { "requires": [], "files": ["references/control.md", "scripts/capture-evidence.mjs", "LICENSE"] }
 }

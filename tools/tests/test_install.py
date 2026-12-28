@@ -81,7 +81,29 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(self.installed(), {"swiftui-adaptivity-check", LAYOUT})
         self.assertTrue((self.target / SHARED / "scripts/design_geometry.py").is_file())
 
-    def test_copied_standalone_validators_resolve_links_and_run_shared_cli_without_full_cycle(self):
+    def assert_local_links(self, directory):
+        for doc in directory.rglob("*.md"):
+            for link in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", doc.read_text()):
+                if link.startswith(("http:", "https:", "mailto:", "#")) or any(
+                    marker in link for marker in ("{{", "<", "$")):
+                    continue
+                resolved = (doc.parent / link.split("#", 1)[0]).resolve()
+                self.assertTrue(resolved.is_file(), f"{doc}: {link}")
+                self.assertTrue(resolved.is_relative_to(directory.resolve()), f"{doc}: {link}")
+
+    def test_each_skill_copy_resolves_links_inside_its_own_installation(self):
+        for name in sorted(SKILLS):
+            with self.subTest(skill=name):
+                target = self.target / name
+                result = subprocess.run(
+                    ["bash", str(ROOT / "install.sh"), "--copy", "--target", str(target),
+                     "--skill", name], text=True, capture_output=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue((target / name / "SKILL.md").is_file())
+                self.assert_local_links(target)
+
+    def test_copied_standalone_validators_run_shared_cli_without_full_cycle(self):
         for name in ("figma-design-compare", "swiftui-adaptivity-check"):
             with self.subTest(name=name):
                 target = Path(self.temp.name) / name / "isolated skills"
@@ -92,13 +114,6 @@ class InstallTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual({entry.name for entry in target.iterdir()}, {name, SHARED, LAYOUT})
                 self.assertFalse(any(entry.is_symlink() for entry in target.rglob("*")))
-                for doc in target.rglob("*.md"):
-                    for link in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", doc.read_text()):
-                        if link.startswith(("http:", "https:", "mailto:", "#")) or any(
-                            marker in link for marker in ("{{", "<", "$")):
-                            continue
-                        self.assertTrue((doc.parent / link.split("#", 1)[0]).resolve().exists(),
-                                        "{}: {}".format(doc, link))
                 for helper in ("design_geometry.py", "ui_guard.py", "localization_context.py", "xcode_version.py"):
                     command = subprocess.run(
                         [sys.executable, str(target / SHARED / "scripts" / helper), "--help"],
@@ -112,7 +127,7 @@ class InstallTests(unittest.TestCase):
 
     def test_copied_compact_skill_runs_without_checkout_or_plugin_resources(self):
         skill = self.check_portable_skill("swiftui-compact-layout", "references/measurement.md")
-        for resource in ("references/paywall-p2.md", "references/LayoutFrameProbe.swift"):
+        for resource in ("references/paywall-p2.md", "assets/LayoutFrameProbe.swift", "assets/TextFitProbe.swift"):
             self.assertEqual((skill / resource).read_bytes(), (ROOT / "skills" / skill.name / resource).read_bytes())
         result = subprocess.run(
             [sys.executable, str(skill / "scripts/height_budget.py"),
@@ -149,14 +164,7 @@ class InstallTests(unittest.TestCase):
         self.assertFalse(any(entry.is_symlink() for entry in skill.rglob("*")))
         self.assertTrue((skill / "agents/openai.yaml").is_file())
         self.assertTrue((skill / reference).is_file())
-        for doc in skill.rglob("*.md"):
-            for link in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", doc.read_text()):
-                if link.startswith(("http:", "https:", "mailto:", "#")) or any(
-                    marker in link for marker in ("{{", "<", "$")):
-                    continue
-                resolved = (doc.parent / link.split("#", 1)[0]).resolve()
-                self.assertTrue(resolved.is_file(), "{}: {}".format(doc, link))
-                resolved.relative_to(skill.resolve())
+        self.assert_local_links(skill)
         return skill
 
     def test_missing_layout_rules_fail_before_installing_a_consumer(self):
@@ -332,7 +340,7 @@ class InstallTests(unittest.TestCase):
         skill = self.target / "device-usage"
         self.assertFalse(skill.is_symlink())
         for relative in ("SKILL.md", "LICENSE", "agents/openai.yaml", "references/control.md",
-                         "scripts/capture-evidence.mjs", "scripts/capture-evidence.test.mjs"):
+                         "scripts/capture-evidence.mjs", "scripts/tests/capture-evidence.test.mjs"):
             self.assertEqual((skill / relative).read_bytes(),
                              (ROOT / "skills/device-usage" / relative).read_bytes())
         self.assertFalse(any(entry.is_symlink() for entry in skill.rglob("*")))

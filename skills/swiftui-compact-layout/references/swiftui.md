@@ -9,7 +9,7 @@ Inspect minimum frames, `lineLimit(_:reservesSpace:)`, clipping and overlays. A 
 `fixedSize(horizontal: false, vertical: true)` can expose suppressed height. It does not
 undo truncation from a line limit or guarantee fit inside the parent.
 
-For a confusing case, use the optional [debug modifier](TextFitProbe.swift) in a local
+For a confusing case, use the optional [debug modifier](../assets/TextFitProbe.swift) in a local
 preview or development build. Apply `.modifier(TextFitProbe(label: "benefit-1"))` to
 one suspect Text. It reports lines and truncation without logging copy. Requires an SDK
 that provides Text.LayoutKey and iOS 18+ for the truncation flag. Remove temporary diagnostics

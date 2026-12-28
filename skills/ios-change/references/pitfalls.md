@@ -50,7 +50,7 @@ Rules and the detailed failure catalog: [`colors-contract.md`](../../_ios-full-c
 
 ## Strings
 
-Workflow and helper usage: [`strings-workflow.md`](../../_ios-full-cycle-shared/references/strings-workflow.md).
+Workflow and helper usage: [`strings-workflow.md`](strings-workflow.md).
 
 - Treating `Avoid hardcoded values` as a sufficient localization policy, or silently starting a second localization or design-system path.
 - Reading a whole `.xcstrings`, repeating a repo-wide search or build per string, or handing a catalog blob to several subagents instead of one inventory/lookup batch.

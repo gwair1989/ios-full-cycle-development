@@ -2,7 +2,7 @@
 
 The goal is to follow the specific project's mechanism without loading whole `*.xcstrings`, `*.strings` or `*.stringsdict` files into context.
 
-**Read it in full at the start of stage 1**, where the feature copy inventory is built, and keep it in session for stage 3 and the stage 8 re-check. Not at preflight, and not at all when the Strings row resolved `not-applicable`: the audit resolves that row from the Strings baseline digest in [`project-ui-conventions.md`](project-ui-conventions.md). Read it earlier only when the row cannot be resolved without it.
+**Read it in full at the start of stage 1**, where the feature copy inventory is built, and keep it in session for stage 3 and the stage 8 re-check. Not at preflight, and not at all when the Strings row resolved `not-applicable`: the audit resolves that row from the Strings baseline digest in [`../../_ios-full-cycle-shared/references/project-ui-conventions.md`](../../_ios-full-cycle-shared/references/project-ui-conventions.md). Read it earlier only when the row cannot be resolved without it.
 
 ## Fixed rules
 
@@ -14,7 +14,7 @@ The goal is to follow the specific project's mechanism without loading whole `*.
 
 ## 1. Resolve the Strings contract first
 
-Before reading Figma and before the inventory, find the Strings rules in the order given by `project-ui-conventions.md`: `AGENTS.md`/`CLAUDE.md`, `README*`, `CONTRIBUTING*`, `docs/**`, documentation of the owning target/module/package. Terms to search for: `String Catalog`, `xcstrings`, `Localizable.strings`, `stringsdict`, `localization`, `table`, `bundle`, `LocalizedStringResource`, `String(localized:)`, `NSLocalizedString`, `SWIFT_EMIT_LOC_STRINGS`, `STRING_CATALOG_GENERATE_SYMBOLS`, `generated symbols`, `source language`, `translation`.
+Before reading Figma and before the inventory, find the Strings rules in the order given by [`project-ui-conventions.md`](../../_ios-full-cycle-shared/references/project-ui-conventions.md): `AGENTS.md`/`CLAUDE.md`, `README*`, `CONTRIBUTING*`, `docs/**`, documentation of the owning target/module/package. Terms to search for: `String Catalog`, `xcstrings`, `Localizable.strings`, `stringsdict`, `localization`, `table`, `bundle`, `LocalizedStringResource`, `String(localized:)`, `NSLocalizedString`, `SWIFT_EMIT_LOC_STRINGS`, `STRING_CATALOG_GENERATE_SYMBOLS`, `generated symbols`, `source language`, `translation`.
 
 Record a compact contract in the manifest:
 
@@ -107,7 +107,7 @@ authorize translations or replace the project-defined editor/extraction mechanis
   gate below. Unexpected deletions, languages or catalogs are findings, never silently allowlisted.
 
 If keys move after `xcstringstool sync` or a String Catalog MCP edit outside Xcode, check the
-[macOS version of the host that wrote the catalog](xcode-capabilities.md#discovery).
+[macOS version of the host that wrote the catalog](../../_ios-full-cycle-shared/references/xcode-capabilities.md#discovery).
 [Apple documents the key-order fix](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes)
 starting with macOS 27.3 Beta 2. On older or unknown hosts, flag a possible mismatch with
 the IDE's ordering. Keep `diff --strict` on every host. Never run sync just to diagnose the diff.

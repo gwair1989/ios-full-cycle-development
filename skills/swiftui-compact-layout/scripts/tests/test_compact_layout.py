@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 
-SKILL = Path(__file__).resolve().parents[2] / "skills" / "swiftui-compact-layout"
+SKILL = Path(__file__).resolve().parents[2]
 
 
 class BudgetTests(unittest.TestCase):
@@ -38,7 +38,7 @@ class FrameProbeTests(unittest.TestCase):
             self.skipTest("frame probe requires macOS 14")
         with tempfile.TemporaryDirectory() as temp:
             probe = Path(temp) / "frame-probe"
-            subprocess.run(["swiftc", "-DDEBUG", str(SKILL / "references/LayoutFrameProbe.swift"),
+            subprocess.run(["swiftc", "-DDEBUG", str(SKILL / "assets/LayoutFrameProbe.swift"),
                             str(Path(__file__).with_name("FrameProbeFixture.swift")),
                             "-o", str(probe)], check=True)
             result = subprocess.run([str(probe)], capture_output=True, text=True, check=True, timeout=15)

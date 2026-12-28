@@ -111,6 +111,19 @@ Keep the original sources until you verify the new installation. Enable one vers
 
 For other Figma commands, only the prefix changes. To resume work, provide the existing change ID or path. The plugin supports pipeline manifest schema 17 and UI Plan schema 1. The [resume procedure](skills/ios-change/references/resume.md) preserves the original base commit and history. Update any scripts in your app separately. Installing the plugin leaves them untouched.
 
+## Repository layout
+
+Each command lives in [`skills/<name>/`](skills) with its own `SKILL.md` and `agents/openai.yaml`. Keep files with the skill that uses them.
+
+| Directory | Contents |
+|---|---|
+| `skills/<name>/references/` | Instructions for specific tasks. The client adapters and Figma stages live under [`ios-change/references/`](skills/ios-change/references). |
+| `skills/<name>/assets/` and `templates/` | Files to adapt or copy into an app, such as the [CI example](skills/prepare-ios-project/assets/ci) and [change templates](skills/ios-change/templates). |
+| `skills/<name>/scripts/` | Helpers and their tests in `scripts/tests/`. |
+| [`skills/_ios-full-cycle-shared/`](skills/_ios-full-cycle-shared) | Common checks, configuration, references and assets used across workflows. |
+| [`tools/`](tools) | Installer, skill dependencies, package validation and installation tests. |
+| [`docs/`](docs) and [`assets/`](assets) | Offline guides and the plugin icon. |
+
 ## Requirements and verification
 
 - Scripts require Python 3.9+. The package requires Xcode 27.3+ for Xcode operations on macOS and in CI. It uses the project's own commands and test plan.

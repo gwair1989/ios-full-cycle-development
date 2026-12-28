@@ -211,7 +211,7 @@ def check_modules(graph):
         "installation_rules": (install, nested / "levels.md", nested / "test-rules.md",
                                nested / "problem-log.md", nested / "local-package.md"),
         "test_audit": (verify, nested / "audit.md"),
-        "preparation": (project, shared / "discovery.md", shared / "documents.md",
+        "preparation": (project, shared / "discovery.md", project.parent / "references/documents.md",
                         shared / "workflows.md", shared / "verification.md"),
     }
     for name, (start, *targets) in routes.items():

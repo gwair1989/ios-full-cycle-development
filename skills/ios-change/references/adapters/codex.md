@@ -1,6 +1,6 @@
 # Adapter: Codex
 
-Maps the core capabilities (`../SKILL.md`) onto Codex. `AGENTS.md` and the Codex instructions are binding; `CLAUDE.md` is project reference material as long as it does not contradict higher-priority instructions.
+Maps the core capabilities (`../../SKILL.md`) onto Codex. `AGENTS.md` and the Codex instructions are binding; `CLAUDE.md` is project reference material as long as it does not contradict higher-priority instructions.
 
 ## Capability map
 
@@ -14,9 +14,9 @@ Maps the core capabilities (`../SKILL.md`) onto Codex. `AGENTS.md` and the Codex
 | Ask the user | a direct question in the reply; `request_user_input` only when that mechanism is available to the mode |
 | Subagent explorer | collaboration role `explorer` |
 | Subagent worker | `default` for analysis, or `worker` with explicit file ownership |
-| Separate worktree only | Follow [workspace selection](../references/workspace-selection.md). For creation use `git worktree add` at the host's external location and attach it as directed by the host. Reuse an existing checkout without creating another. |
+| Separate worktree only | Follow [workspace selection](../workspace-selection.md). For creation use `git worktree add` at the host's external location and attach it as directed by the host. Reuse an existing checkout without creating another. |
 | Show/set build defaults | read the project's effective settings and runner selection. With XcodeBuildMCP as the selected builder, inspect `session_show_defaults` before any scoped `session_set_defaults`. When that provider owns selection, pin the verified `simulatorId` and clear the name |
-| Build / test / run | [Command order](../../_ios-full-cycle-shared/references/xcode-capabilities.md#discovery) per operation. Follow explicit user instructions, project rules and suitable scripts or wrappers before MCP and direct system commands. |
+| Build / test / run | [Command order](../../../_ios-full-cycle-shared/references/xcode-capabilities.md#discovery) per operation. Follow explicit user instructions, project rules and suitable scripts or wrappers before MCP and direct system commands. |
 | Preview rendering | independently discover Apple `RenderPreview` or another rendering route; select and verify destination/configuration per shared Xcode capabilities |
 | Simulator UI input | independently discover observation/input/capture tools; XcodeBuildMCP's `snapshot_ui` uses `elementRef`, other providers follow their own schema |
 | Debugging / profiling / localization | optional roles from discovery, activated only for the corresponding scoped work |
@@ -29,7 +29,7 @@ Maps the core capabilities (`../SKILL.md`) onto Codex. `AGENTS.md` and the Codex
 
 ## Role bindings (Codex names)
 
-Roles come from `../references/capability-discovery.md`. Only the pinned identities are fixed; the rest are **candidates seen in Codex catalogs**, where namespacing differs from Claude Code. Verify each against the live session catalog, including plugin entries, and bind whatever covers the role best this run.
+Roles come from `../capability-discovery.md`. Only the pinned identities are fixed; the rest are **candidates seen in Codex catalogs**, where namespacing differs from Claude Code. Verify each against the live session catalog, including plugin entries, and bind whatever covers the role best this run.
 
 | Stage | Role | Candidates seen in Codex catalogs | Fallback |
 |---|---|---|---|
@@ -50,8 +50,8 @@ Roles come from `../references/capability-discovery.md`. Only the pinned identit
 | 0, 2–8 | `build-run` | user-directed or project commands and wrappers | compatible Apple Xcode MCP or XcodeBuildMCP, then permitted direct CLI |
 
 The optional Xcode roles and fallback rules live in
-[capability discovery](../references/capability-discovery.md); apply
-[Xcode capabilities](../../_ios-full-cycle-shared/references/xcode-capabilities.md#discovery)
+[capability discovery](../capability-discovery.md); apply
+[Xcode capabilities](../../../_ios-full-cycle-shared/references/xcode-capabilities.md#discovery)
 to distinguish a running service from tools actually exposed in this chat. Tool names in this
 adapter are examples, not a requirement to connect or configure a particular server.
 
@@ -61,4 +61,4 @@ Stage 3 context stays `clientLanguages=swift`, `clientFrameworks=swiftui`; pass 
 
 Use `collaboration.spawn_agent` only when available and authorized. Separate Codex tasks only on an explicit user request.
 
-Use the [shared preflight checks](../references/capability-discovery.md#preflight-checks).
+Use the [shared preflight checks](../capability-discovery.md#preflight-checks).

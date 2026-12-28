@@ -16,7 +16,7 @@ Obtain the loaded package path from the active client, then resolve its scripts,
 
 Store durable decisions and verification in the project, so a handoff to another client does not require the earlier conversation. Reuse those decisions and inspect current changes before continuing.
 
-For workspace inspection and MCP queries in Xcode 27.3+, use [project discovery](discovery.md).
+For workspace inspection and MCP queries in Xcode 27.3+, use [project discovery](../../_ios-full-cycle-shared/references/discovery.md).
 
 ## Project instruction loading
 

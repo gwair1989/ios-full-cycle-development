@@ -81,7 +81,7 @@ After the helper file is updated, an already imported module may remain cached i
 Test the helper from the skill root:
 
 ```sh
-node --test scripts/capture-evidence.test.mjs
+node --test scripts/tests/capture-evidence.test.mjs
 ```
 
 If the runtime does not support this import/byte-return mechanism, save through an available native tool and verify the same evidence contract; installing another control channel is unnecessary.

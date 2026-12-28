@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 
 let implementation;
 try {
-  implementation = await import('./capture-evidence.mjs');
+  implementation = await import('../capture-evidence.mjs');
 } catch (error) {
   if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
 }

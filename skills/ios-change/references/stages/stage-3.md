@@ -20,7 +20,7 @@ Consume the validated UI Plan and resolved Project architecture contract.
 
 Per area:
 
-- **Strings** — follow the [batched workflow](../../../_ios-full-cycle-shared/references/strings-workflow.md) on direct entry. When applicable implement in one batch and run one documented extraction/generation/project-build cycle plus a key-level `diff`/`validate`.
+- **Strings** — follow the [batched workflow](../strings-workflow.md) on direct entry. When applicable implement in one batch and run one documented extraction/generation/project-build cycle plus a key-level `diff`/`validate`.
 - **Typography** — only through the project's resolved contract.
 - **Accessibility** — follow the resolved text sizing and identifier rules. Add stable identifiers where UI tests need them and the policy allows them. Implement only enabled adaptations.
 - **Colors** — the resolved Colors contract and rules COL-01…COL-09: the view references a semantic token, never a palette entry or an inline literal in any form, and a value with no token is a question, not an improvisation.
