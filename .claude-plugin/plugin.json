@@ -1,7 +1,7 @@
 {
   "name": "ios-full-cycle-development",
-  "version": "0.1.0",
-  "description": "Prepare Swift projects, deliver and resume iOS changes with or without Figma, and check implementation, layout and tests. Eleven independently callable skills.",
+  "version": "0.2.0",
+  "description": "Prepare Swift projects, deliver and resume iOS changes from Figma, FigCraft or written requirements, and check implementation, layout and tests. Eleven independently callable skills.",
   "author": {
     "name": "gwair1989",
     "url": "https://github.com/gwair1989"

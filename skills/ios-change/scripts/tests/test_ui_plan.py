@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from copy import deepcopy
 from pathlib import Path
 
@@ -238,6 +239,109 @@ class UIPlanCLITests(unittest.TestCase):
             "Sources/DesignSystem/PrimaryButton.swift": "struct PrimaryButton {}",
             "Sources/DesignSystem/Spacing.swift": "enum Spacing { static let m = 8 }",
         }, extra_args=extra)
+
+    def design_plan(self, provider="figcraft"):
+        plan = valid_plan()
+        plan["schema_version"] = 2
+        old = plan.pop("figma_pin")
+        pin = {"provider": provider, "document_id": old["file_key"],
+               "parent_node_id": old["parent_node_id"], "version": old["version"]}
+        plan["design_pin"] = pin
+        screen = plan["screens"][0]
+        screen["design_nodes"] = screen.pop("figma_nodes")
+        screen["states"][0]["source"] = "design"
+        screen["sources"][0]["kind"] = "design"
+        screen["interactions"][0]["source"] = "design-prototype"
+        if provider == "figcraft":
+            folder = tempfile.TemporaryDirectory()
+            self.addCleanup(folder.cleanup)
+            self.document = Path(folder.name) / "local design.figcraft"
+            with zipfile.ZipFile(self.document, "w") as archive:
+                archive.writestr("document.json", json.dumps({
+                    "format": "figcraft", "version": 1, "pages": [1],
+                    "nodes": {"1": {"id": 1, "children": [2, 3]}, "2": {"id": 2, "children": [4]},
+                              "3": {"id": 3}, "4": {"id": 4}, "5": {"id": 5}},
+                }))
+            pin.update(parent_node_id="1", version=hashlib.sha256(self.document.read_bytes()).hexdigest())
+            screen["design_nodes"][0]["node_id"] = screen["sources"][0]["ref"] = "2"
+            screen["design_nodes"][1]["node_id"] = "3"
+            screen["assets"][0]["node_id"] = "4"
+        return plan
+
+    def validate_design(self, plan, phase="ui", replace=None, pass_file=True):
+        pin = plan["design_pin"]
+        header = (
+            "> pipeline_schema_version: 18\n"
+            f"> Design pin: provider={pin['provider']} document={pin['document_id']} "
+            f"node={pin['parent_node_id'].replace(':', '-')} version={pin['version']} checked_at=2026-12-01T09:00:00Z\n"
+            "> Base: main @ abc123\n"
+            f"> UI Plan: docs/checkout_UI_PLAN.json schema=2 sha256={hashlib.sha256(json.dumps(plan).encode()).hexdigest()} "
+            f"validated_at=2026-12-01T09:01:00Z phase={phase} status=valid\n"
+        )
+        if replace:
+            header = header.replace(*replace)
+        asset = plan["screens"][0]["assets"][0]["node_id"]
+        flags = ["--check-recorded"]
+        if pass_file and pin["provider"] == "figcraft":
+            flags.extend(["--design-file", str(self.document)])
+        return self.run_cli(plan, phase=phase, manifest=header + manifest_text().replace("12:30", asset),
+                            project_files={
+                                "Sources/Checkout/CheckoutView.swift": "struct CheckoutView {}",
+                                "Sources/DesignSystem/PrimaryButton.swift": "struct PrimaryButton {}",
+                                "Sources/DesignSystem/Spacing.swift": "enum Spacing { static let m = 8 }",
+                            }, extra_args=flags)
+
+    def test_design_plans_validate_both_providers_in_both_phases(self):
+        for provider in ("figma", "figcraft"):
+            plan = self.design_plan(provider)
+            for phase in ("ui", "production"):
+                with self.subTest(provider=provider, phase=phase):
+                    result = self.validate_design(plan, phase)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("schema=2", result.stdout)
+
+    def test_new_pin_is_bound_to_manifest_provider_scope_version_and_plan_digest(self):
+        plan = self.design_plan("figma")
+        for edit in [("provider=figma", "provider=figcraft"), ("AbCdEf123", "other"),
+                     ("10-20", "10-21"), ("version=v1", "version=v2"), ("sha256=", "sha256=0"),
+                     ("version: 18", "version: 17"), ("version: 18", "version: 19"),
+                     ("Design pin:", "Figma pin:"), ("Base:", "Figma pin: x\n> Base:")]:
+            with self.subTest(edit=edit):
+                self.assertEqual(self.validate_design(plan, replace=edit).returncode, 1)
+
+    def test_figcraft_scope_and_file_rechecked_even_with_matching_manifest(self):
+        plan = self.design_plan()
+        self.assertIn("--design-file", self.validate_design(plan, pass_file=False).stderr)
+        for section in ("assets", "design_nodes"):
+            changed = deepcopy(plan)
+            changed["screens"][0][section][-1]["node_id"] = "5"
+            self.assertIn("out-of-scope", self.validate_design(changed).stderr)
+        self.document.write_bytes(b"replaced")
+        self.assertIn("Stale FigCraft", self.validate_design(plan).stderr)
+
+    def test_provider_specific_ids_and_provenance_cannot_be_mixed(self):
+        plan = self.design_plan()
+        screen = plan["screens"][0]
+        for mapping, field, value in [
+            (plan["design_pin"], "provider", "unknown"),
+            (plan["design_pin"], "document_id", "/private/file.figcraft"),
+            (plan["design_pin"], "parent_node_id", "1:2"),
+            (plan["design_pin"], "version", "v1"),
+            (screen["design_nodes"][0], "node_id", "2:3"),
+            (screen["states"][0], "source", "figma"),
+            (screen["sources"][0], "ref", "99"),
+            (screen["interactions"][0], "source", "design"),
+            (screen["interactions"][0], "source", "figma-prototype"),
+        ]:
+            with self.subTest(field=field, value=value):
+                old, mapping[field] = mapping[field], value
+                self.assertIn("." + field, self.validate_design(plan).stderr)
+                mapping[field] = old
+        plan["figma_pin"] = valid_plan()["figma_pin"]
+        self.assertIn("mix design schemas", self.validate_design(plan).stderr)
+        plan = self.design_plan("figma")
+        plan["design_pin"]["parent_node_id"] = "2"
+        self.assertIn("Figma node ID", self.validate_design(plan).stderr)
 
     def test_native_change_id_and_feature_checked_separately(self):
         current = self.run_bound(change_id="store/CART 123", reuse=True)

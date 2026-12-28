@@ -101,7 +101,7 @@ UNCHECKED = {
     "LAY-07": "inset snapping — needs the project's system values",
     "LAY-11": "adaptivity evidence — stage 6 screenshots, not source",
     "COL-03": "one naming scheme for the palette — a project decision",
-    "COL-06": "values taken from design context — needs the Figma value",
+    "COL-06": "values taken from design context — needs the design value",
     "COL-07": "appearance variants preserved — needs the variant pair",
     "COL-08": "system and brand slots stay slots — needs the project's slots",
     "COL-09": "a missing token is a question — needs the token inventory",

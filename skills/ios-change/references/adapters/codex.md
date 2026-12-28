@@ -10,6 +10,7 @@ Maps the core capabilities (`../../SKILL.md`) onto Codex. `AGENTS.md` and the Co
 | Enumerate skills | use the session's available-skills catalog first, including plugins; inspect configured user/project skill directories and plugin resources only to resolve missing metadata, never assume one installation path |
 | Enumerate MCP tools / servers | current tool catalog and available search facility per role keyword; configured servers are candidates only until a real call succeeds |
 | Enumerate project-local tooling | `AGENTS.md`, project docs, `Makefile` / scripts in the repository |
+| FigCraft file (only for FigCraft) | Use [the local reader](../../../_ios-full-cycle-shared/references/figcraft.md) and `figcraft-cli` or the verified FigCraft MCP engine. Skip Figma rows and declarations. |
 | Check Figma MCP availability | `tool_search` for Figma tools → one `_whoami` as the auth probe → a real `_get_metadata` on the parsed parent node; record transport, identity and the actual capabilities in the ledger |
 | Ask the user | a direct question in the reply; `request_user_input` only when that mechanism is available to the mode |
 | Subagent explorer | collaboration role `explorer` |
@@ -24,7 +25,7 @@ Maps the core capabilities (`../../SKILL.md`) onto Codex. `AGENTS.md` and the Co
 | Figma read acquisition | `_get_metadata` once for the parent map; scoped `_get_design_context` as the primary child read; `_get_screenshot`, `_get_variable_defs`, optional `_get_code_connect_map` / `_get_motion_context` only for evidence gaps; `_download_assets` at stage 2. Find the actual server prefix with `tool_search` |
 | Figma write boundary | never call `_use_figma`, `_add_code_connect_map`, `_send_code_connect_mappings`, `_upload_assets`, `_create_new_file`, `_generate_figma_design` without a separate explicit user request to modify Figma |
 | Compact Strings inspection | `python3 <shared-root>/scripts/localization_context.py` (read-only `inventory/lookup/diff/validate`; root = the repo or owning scope) |
-| UI Plan validation | `python3 <skill-root>/scripts/ui_plan.py validate --plan <PLAN> --manifest <MANIFEST> --project-root <REPO> --phase <ui\|production>` |
+| UI Plan validation (add `--design-file "$file"` for FigCraft) | `python3 <skill-root>/scripts/ui_plan.py validate --plan <PLAN> --manifest <MANIFEST> --project-root <REPO> --phase <ui\|production>` |
 | Finalize the branch | manually: final gates → ask the user → PR / merge / leave it, by their choice |
 
 ## Role bindings (Codex names)
@@ -34,11 +35,11 @@ Roles come from `../capability-discovery.md`. Only the pinned identities are fix
 | Stage | Role | Candidates seen in Codex catalogs | Fallback |
 |---|---|---|---|
 | 1 | `feature-spec` | bundled `figma-feature-spec`, exact registered name | — |
-| 1, 2, 3, 5, 8 | `design-source-read` | authenticated Figma MCP including the final pin check | no read path → blocker |
+| 1, 2, 3, 5, 8 | `design-source-read` | selected FigCraft reader or authenticated Figma MCP including the final pin check | no read path → blocker |
 | 2 | `asset-import` | pinned `import-figma-assets` | — |
 | 5–7, physical scope only | `physical-device-control` | bundled `device-usage`, exact registered name | report unavailable control; required physical UI checks stay blocked |
-| 1, 3 | `design-to-code-workflow` | the official Figma design→code skill under its catalog name or namespaced alias | absent → do not fake `skillNames`; use the registered generic implementation skill (`figma-implement-design` and the like) |
-| 3 | `platform-design-translator` | an official SwiftUI-specific Figma translator | generic binding + the UI skills below |
+| 1, 3 | `design-to-code-workflow` | Load a workflow required by the chosen provider. For Figma prefer the official design-to-code skill. | Use the UI Plan and project conventions. Omit unsupported declarations. |
+| 3 | `platform-design-translator` | a provider-specific SwiftUI translator | generic binding + the UI skills below |
 | 3, 4 | `platform-ui-idiom` | `build-ios-apps:swiftui-ui-patterns` | project documentation + precedent |
 | 4 | `view-refactor` | `build-ios-apps:swiftui-view-refactor` | skip the conditional stage, record why |
 | 5 | `visual-comparison` | bundled `figma-design-compare`, exact registered name | missing companion is a blocker; its internal reviewer fallback remains available |
@@ -55,7 +56,7 @@ The optional Xcode roles and fallback rules live in
 to distinguish a running service from tools actually exposed in this chat. Tool names in this
 adapter are examples, not a requirement to connect or configure a particular server.
 
-Stage 3 context stays `clientLanguages=swift`, `clientFrameworks=swiftui`; pass the exact mapping label only as `codeConnectLabel` of a separate `_get_code_connect_map`.
+For Figma only, stage 3 context stays `clientLanguages=swift`, `clientFrameworks=swiftui`; pass the exact mapping label only as `codeConnectLabel` of a separate `_get_code_connect_map`.
 
 ## Parallel features
 

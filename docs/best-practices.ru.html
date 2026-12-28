@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Практическое руководство по iOS Full Cycle Development. Команды для Codex и Claude Code, работа с Figma, проверка сценариев и готовность к ревью." data-alt-content="A practical guide to iOS Full Cycle Development. Choose prompts for Codex or Claude Code, build from Figma, test each scenario and prepare your change for review.">
+<meta name="description" content="Практическое руководство по iOS Full Cycle Development. Команды для Codex и Claude Code, работа с Figma и FigCraft, проверка сценариев и готовность к ревью." data-alt-content="A practical guide to iOS Full Cycle Development. Choose prompts for Codex or Claude Code, build from Figma or FigCraft, test each scenario and prepare your change for review.">
 <title data-alt="iOS Full Cycle Development — Developer guide">iOS Full Cycle Development — руководство по разработке</title>
 <link rel="alternate" hreflang="en" href="best-practices.html">
 <link rel="alternate" hreflang="ru" href="best-practices.ru.html">
@@ -230,7 +230,7 @@ footer .row{flex-wrap:wrap}
 <main>
   <div class="hero">
     <div>
-      <div class="eyebrow" data-alt="Developer guide · v0.1.0">Руководство · v0.1.0</div>
+      <div class="eyebrow" data-alt="Developer guide · v0.2.0">Руководство · v0.2.0</div>
       <h1><span data-alt="From a task to">От задачи до</span> <br><span data-alt="tested code">проверенного кода</span></h1>
       <p data-alt="Build an iOS feature with Codex or Claude Code. Follow a search screen from Figma to a passing test, then adapt a prompt to your own project.">Как вести разработку iOS-приложения в Codex и Claude Code. Разберём один сценарий от макета до теста и подберём команды для вашей задачи.</p>
       <div class="actions"><a class="btn" href="#commands"><span data-alt="Build a prompt">Выбрать команду</span> <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a><a class="link" href="#install" data-alt="How to install">Как установить</a></div>
@@ -292,7 +292,7 @@ footer .row{flex-wrap:wrap}
       <div class="controls">
         <label><span data-alt="Scenario">Сценарий</span><select id="scenario" aria-controls="preview"></select></label>
         <label id="idField"><span data-alt="Change ID">ID задачи</span> <span class="subtle" data-alt="· reuse it throughout the task">· один на всё изменение</span><input id="task" type="text" value="search-retry" placeholder="search-retry" maxlength="90" autocomplete="off" spellcheck="false"></label>
-        <label hidden id="designField"><span data-alt="Figma node URL">Ссылка на узел Figma</span><input type="url" id="design" placeholder="Вставьте URL с node-id" data-alt-placeholder="Paste a URL with a node-id" autocomplete="off" spellcheck="false"></label>
+        <label hidden id="designField"><span data-alt="Figma URL or FigCraft file and frame">Ссылка Figma или файл FigCraft и фрейм</span><input type="text" id="design" placeholder="URL или ~/Design/App.figcraft, фрейм 42" data-alt-placeholder="URL or ~/Design/App.figcraft, frame 42" autocomplete="off" spellcheck="false"></label>
         <p class="small" id="hint">Выберите сценарий, затем замените детали примера своими.</p>
       </div>
       <div class="console">
@@ -306,7 +306,7 @@ footer .row{flex-wrap:wrap}
   </section>
   <section id="install">
     <div class="eyebrow" data-alt="02 / Installation">02 / Установка</div><h2 data-alt="Get started">Первый запуск</h2>
-    <p class="lead"><span data-alt="Extract the">Распакуйте</span> <a href="https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.1.0/ios-full-cycle-development-0.1.0.zip" data-alt="v0.1.0 ZIP">ZIP версии 0.1.0</a> <span data-alt="to a directory you can keep. In a terminal, open the folder that contains">в постоянный каталог. В терминале перейдите в папку с</span> <code>plugin.json</code> <span data-alt="and run the commands for your client.">и выполните команды для своего клиента.</span></p>
+    <p class="lead"><span data-alt="Extract the">Распакуйте</span> <a href="https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.0/ios-full-cycle-development-0.2.0.zip" data-alt="v0.2.0 ZIP">ZIP версии 0.2.0</a> <span data-alt="to a directory you can keep. In a terminal, open the folder that contains">в постоянный каталог. В терминале перейдите в папку с</span> <code>plugin.json</code> <span data-alt="and run the commands for your client.">и выполните команды для своего клиента.</span></p>
     <div class="install-grid">
       <div class="snippet"><div class="toolbar"><strong>Codex</strong><button type="button" class="copy" data-copy="codex-install" aria-label="Скопировать установку для Codex" data-alt-aria-label="Copy the Codex installation commands" data-alt="Copy">Копировать</button></div>
         <pre id="codex-install" tabindex="0"><code>codex plugin marketplace add "$PWD"
@@ -321,9 +321,10 @@ claude plugin install ios-full-cycle-development@ios-full-cycle-development-loca
       <p><strong data-alt="Environment.">Окружение.</strong> <span data-alt="The scripts require Python 3.9 or later. The plugin requires Xcode 27.3 or later for Xcode operations both locally and in CI. Keep the project’s build commands, simulator and configuration. To check the plugin itself, run">Скриптам нужен Python 3.9+. Для операций Xcode пакет требует версию 27.3+ локально и в CI. Сохраните принятые в проекте команды сборки, симулятор и конфигурацию. Для проверки самого пакета есть</span> <code>./check.sh --quick</code><span data-alt=". Run the app’s tests with its own commands.">. Тесты приложения запускайте его собственными командами.</span></p>
       <p><strong data-alt="Scope.">Границы работы.</strong> <span data-alt="For architectural changes, link to the decision that authorizes them. The default workflow leaves commits to you. Confirm the project’s commit policy before you start. Publishing, opening a pull request and merging each need separate approval.">Для изменений архитектуры укажите источник решения. По умолчанию коммиты ручные. Уточните режим проекта перед началом. Публикация, создание PR и слияние требуют отдельных разрешений.</span></p>
     </div></details>
-    <details><summary data-alt="When you need Figma or iPhone access">Когда нужен доступ к Figma или iPhone</summary><div>
-      <p><span data-alt="To work from a design, connect Figma MCP and share the parent frame URL with its">Для работы по макету подключите Figma MCP и дайте ссылку на родительский фрейм с</span> <code>node-id</code><span data-alt=". For a single screen, specify exactly what to include. Record the Figma file, node and design version. If you lose access, leave the comparison open until you can read the design again.">. Если нужен один экран, явно укажите его границы. Зафиксируйте файл, узел и версию дизайна. Если доступ пропал, оставьте сравнение открытым до восстановления доступа.</span></p>
-      <p><span data-alt="Stage 5 of the full workflow also checks for">В полном процессе на этапе 5 пакет также проверяет наличие</span> <code>FIGMA_ACCESS_TOKEN</code><span data-alt=". Keep its value in a secure environment. Keep it out of this form, chats and Git. A standalone comparison can use authenticated MCP access if it provides all the required data.">. Храните значение в защищённом окружении. Не вставляйте его в форму, чат или Git. При отдельном сравнении достаточно авторизованного чтения через MCP, если оно даёт все нужные данные.</span></p>
+    <details><summary data-alt="Access to Figma, FigCraft and iPhone">Доступ к Figma, FigCraft и iPhone</summary><div>
+      <p><span data-alt="For Figma, connect Figma MCP and share the parent frame URL with its">Для Figma подключите Figma MCP и дайте ссылку на родительский фрейм с</span> <code>node-id</code><span data-alt=". For a single screen, specify exactly what to include. Record the Figma file, node and design version. If you lose access, leave the comparison open until you can read the design again.">. Если нужен один экран, явно укажите его границы. Зафиксируйте файл, узел и версию дизайна. Если доступ пропал, оставьте сравнение открытым до восстановления доступа.</span></p>
+      <p><span data-alt="Stage 5 of the full Figma workflow also checks for">В полном процессе для Figma на этапе 5 пакет также проверяет наличие</span> <code>FIGMA_ACCESS_TOKEN</code><span data-alt=". Keep its value in a secure environment. Keep it out of this form, chats and Git. A standalone comparison can use authenticated MCP access if it provides all the required data.">. Храните значение в защищённом окружении. Не вставляйте его в форму, чат или Git. При отдельном сравнении достаточно авторизованного чтения через MCP, если оно даёт все нужные данные.</span></p>
+      <p data-alt="For FigCraft, save the .figcraft file and give its local path and frame ID to ios-change. For context and exports, use figcraft-cli on PATH or headless FigCraft MCP. The pipeline checks the saved file’s SHA-256. No Figma token is needed.">Для FigCraft сохраните файл .figcraft и передайте в ios-change путь к нему и ID фрейма. Для чтения свойств и экспорта нужен figcraft-cli в PATH или FigCraft MCP в режиме headless. Пайплайн сверяет SHA-256 сохранённого файла. Токен Figma не нужен.</p>
       <p data-alt="Before testing on a physical iPhone, agree on the device, test account and permitted actions. If a check requires real hardware, leave it open until you run it on that device.">Для проверки на реальном iPhone согласуйте устройство, тестовую учётную запись и допустимые действия. Если физическое устройство обязательно, результат симулятора не закрывает эту проверку.</p>
     </div></details>
     <details><summary data-alt="How to install a single skill">Как установить только один навык</summary><div>
@@ -359,7 +360,7 @@ claude plugin install ios-full-cycle-development@ios-full-cycle-development-loca
     <div class="note">
       <p><strong data-alt="These are sample acceptance criteria.">Это пример критериев приёмки.</strong> <span data-alt="Agree on the rules for your product. The design shows where Retry goes. Your team still needs to define the request count, timeout and behavior on repeated taps.">Согласуйте их для своего продукта. Макет кнопки сам по себе не определяет число запросов, тайм-аут или правила повторного нажатия.</span></p>
     </div>
-    <details><summary data-alt="How a Figma change moves through the stages">Какие этапы проходит задача из Figma</summary><div>
+    <details><summary data-alt="How a design moves through the stages">Какие этапы проходит задача по макету</summary><div>
       <p><strong data-alt="0–2. Preparation and design.">0–2. Подготовка и макет.</strong> <span data-alt="Check the working tree, baseline build and tests. Record the design version, requirements, UI plan and asset inventory. If the project requires reference screenshots, capture the affected UI before editing.">Проверьте рабочую копию, исходную сборку и тесты. Зафиксируйте версию макета, требования, план интерфейса и список ресурсов. Сохраните эталонные снимки затронутого интерфейса до первой правки, если этого требует проект.</span></p>
       <p><strong data-alt="3–4. Implementation.">3–4. Реализация.</strong> <span data-alt="Build the screen states and transitions using the project’s architecture. In the full workflow, test risky behavior as early as possible. Use stage 4 only if the UI code needs changes after review.">Соберите состояния и переходы по архитектуре проекта. В полном режиме проверьте рискованное поведение при первой возможности. Этап 4 нужен только при замечаниях к коду интерфейса.</span></p>
       <p><strong data-alt="5–6. Design and layout checks.">5–6. Дизайн и адаптивность.</strong> <span data-alt="Compare the implementation with the pinned design and test the supported screen sizes. In">Сравните реализацию с закреплённым макетом и проверьте поддерживаемые размеры. В режиме</span> <code>ui-first</code> <span data-alt="mode, stop after stage 6 and record the status">остановитесь после этапа 6 со статусом</span> <code>prototype/UI-only</code><span data-alt=". Stages 7–8 wait for the remaining requirements.">. Этапы 7–8 остаются в ожидании требований.</span></p>
@@ -367,12 +368,12 @@ claude plugin install ios-full-cycle-development@ios-full-cycle-development-loca
     </div></details>
     <details><summary data-alt="How to resume in another session or client">Как продолжить задачу в другой сессии или клиенте</summary><div>
       <p data-alt="Open the same working tree and supply the change ID. Ask the agent to check the base commit, uncommitted changes, current requirements and available results. Save decisions and links to evidence in the existing change record.">Назовите ID задачи и откройте ту же рабочую копию. Попросите сверить исходный коммит, незакоммиченные изменения, актуальные требования и доступность результатов. Сохраните решения и ссылки на проверки в существующей задаче.</p>
-      <p><span data-alt="For Figma, use">Для Figma используйте</span> <code>docs/&lt;feature&gt;_PIPELINE.md</code> <span data-alt="for stages and results, and">для этапов и результатов,</span> <code>docs/&lt;feature&gt;_UI_PLAN.json</code> <span data-alt="for screens and states. Before reusing a result, ask the agent to validate the plan with">для экранов и состояний. Перед повторным использованием результата попросите сверить план с</span> <code>--check-recorded</code> <span data-alt="for the recorded phase and check that the design is current. If the requirements have a separate ID, pass it with">в сохранённой фазе и проверить актуальность макета. При наличии отдельного ID в требованиях передайте его через</span> <code>--change-id</code>.</p>
+      <p><span data-alt="For design tasks, use">Для задач по макету используйте</span> <code>docs/&lt;feature&gt;_PIPELINE.md</code> <span data-alt="for stages and results, and">для этапов и результатов,</span> <code>docs/&lt;feature&gt;_UI_PLAN.json</code> <span data-alt="for screens and states. Before reusing a result, ask the agent to validate the plan with">для экранов и состояний. Перед повторным использованием результата попросите сверить план с</span> <code>--check-recorded</code> <span data-alt="for the recorded phase and check that the design is current. If the requirements have a separate ID, pass it with">в сохранённой фазе и проверить актуальность макета. При наличии отдельного ID в требованиях передайте его через</span> <code>--change-id</code>.</p>
       <p><span data-alt="If only the button’s appearance changed, recheck the affected screens at the relevant sizes. If its behavior changed, update tests and scenarios too. Mark dependent results as">Если изменился только вид кнопки, проверьте затронутые экраны и их размеры. Если поменялось поведение, обновите также тесты и сценарии. Отметьте зависимые результаты как</span> <code>stale</code><span data-alt=". Keep the evidence for unaffected scenarios.">. Сохраните доказательства по незатронутым сценариям.</span></p>
-      <p data-alt="For a small fix without Figma, record the task, test and outcome as your project normally does. Skip the design plan.">Для небольшой правки без Figma достаточно принятой в проекте записи о задаче, тесте и результате. Не создавайте фиктивный план макета.</p>
+      <p data-alt="For a small fix without a design, record the task, test and outcome as your project normally does. Skip the design plan.">Для небольшой правки без Figma достаточно принятой в проекте записи о задаче, тесте и результате. Не создавайте фиктивный план макета.</p>
     </div></details>
     <details><summary data-alt="How the three visual checks differ">Как различать три визуальные проверки</summary><div>
-      <p><strong data-alt="Design fidelity.">Сходство с дизайном.</strong> <span data-alt="Compare a specific UI state with a particular version of the Figma node. Specify acceptable deviations. The default report goes to">Сравните конкретное состояние с версией узла Figma. Укажите допустимые отклонения. Отчёт по умолчанию находится в</span> <code>docs/&lt;RUN&gt;_DESIGN_COMPARE.md</code>.</p>
+      <p><strong data-alt="Design fidelity.">Сходство с дизайном.</strong> <span data-alt="Compare a specific UI state with the pinned design frame. Specify acceptable deviations. The default report goes to">Сравните конкретное состояние с выбранной версией макета. Укажите допустимые отклонения. Отчёт по умолчанию находится в</span> <code>docs/&lt;RUN&gt;_DESIGN_COMPARE.md</code>.</p>
       <p><strong data-alt="Adaptivity.">Адаптивность.</strong> <span data-alt="Test the smallest and largest supported widths, relevant locales, appearance modes, keyboard states and text sizes required by the project. The default report goes to">Возьмите минимальную и максимальную поддерживаемые ширины, нужные локали, варианты оформления, клавиатуру и размеры текста в рамках требований проекта. Отчёт по умолчанию находится в</span> <code>docs/&lt;RUN&gt;_ADAPTIVITY.md</code>.</p>
       <p><strong data-alt="Regression.">Регрессия.</strong> <span data-alt="Compare the app before and after the change on the same device with the same settings and data. You can reuse a relevant screenshot across checks. Assess each criterion separately and test button behavior by tapping it.">Сравните приложение до и после правки на одном устройстве, с одинаковыми настройками и данными. Один подходящий новый снимок можно использовать несколько раз. Оцените каждый критерий отдельно. Статичный снимок не подтверждает работу кнопки.</span></p>
     </div></details>
@@ -427,7 +428,7 @@ claude plugin install ios-full-cycle-development@ios-full-cycle-development-loca
   </section>
   <section class="print-only" id="printRecipes"></section>
 </main>
-<footer><div class="row"><span>iOS Full Cycle Development · 0.1.0</span><div class="inline"><a href="https://github.com/gwair1989/ios-full-cycle-development/blob/main/README.ru.md" data-alt-href="https://github.com/gwair1989/ios-full-cycle-development/blob/main/README.md" data-alt="English README">README на русском</a><a href="https://github.com/gwair1989/ios-full-cycle-development/releases/tag/v0.1.0" data-alt="GitHub release">Релиз на GitHub</a><a href="#top" data-alt="Back to top ↑">Наверх ↑</a></div></div></footer>
+<footer><div class="row"><span>iOS Full Cycle Development · 0.2.0</span><div class="inline"><a href="https://github.com/gwair1989/ios-full-cycle-development/blob/v0.2.0/README.ru.md" data-alt-href="https://github.com/gwair1989/ios-full-cycle-development/blob/v0.2.0/README.md" data-alt="English README">README на русском</a><a href="https://github.com/gwair1989/ios-full-cycle-development/releases/tag/v0.2.0" data-alt="GitHub release">Релиз на GitHub</a><a href="#top" data-alt="Back to top ↑">Наверх ↑</a></div></div></footer>
 <div id="notice" role="status" aria-live="polite"></div>
 <script>
 'use strict';
@@ -435,12 +436,12 @@ const $ = id => document.getElementById(id);
 const labels = {
   en: {
     groups: ['Development', 'Project and tests', 'Design and layout', 'UI verification'],
-    change: 'Change ID ', design: '<Figma node URL>', example: 'Example ↑', exampleFor: 'Example prompt for ',
+    change: 'Change ID ', design: '<Figma URL or FigCraft file and frame>', example: 'Example ↑', exampleFor: 'Example prompt for ',
     copied: 'Copied', manual: 'Text selected. Copy it manually.', of: ' of ', examples: 'Example prompts'
   },
   ru: {
     groups: ['Разработка', 'Проект и проверки', 'Дизайн и вёрстка', 'Проверка интерфейса'],
-    change: 'Задача ', design: '<ссылка на узел Figma>', example: 'Пример ↑', exampleFor: 'Пример запроса для ',
+    change: 'Задача ', design: '<ссылка Figma или файл FigCraft и фрейм>', example: 'Пример ↑', exampleFor: 'Пример запроса для ',
     copied: 'Скопировано', manual: 'Текст выделен. Скопируйте его вручную.', of: ' из ', examples: 'Примеры запросов'
   }
 };
@@ -475,21 +476,21 @@ const recipes = [
   },
   {id: "full", group: 0, skill: "ios-change",
     en: {
-      title: "Build a feature from Figma",
+      title: "Build from Figma or FigCraft",
       prompt: "Implement search from {url} using the project’s active requirements. Include loading, error, empty and results states. One tap on Retry must send exactly one request. Ask about any missing decisions. Test the logic, compare the UI with the design and check supported sizes.",
       result: "Every scenario has a test or observation. The agent provides a UI plan, comparison reports and the results of the project checks.",
-      hint: "Link to the parent frame. Include the behavior requirements and name the module."
+      hint: "Supply a Figma URL or a saved .figcraft file and parent ID. Include the behavior requirements and name the module."
     },
     ru: {
-      title: "Реализовать функцию из Figma",
+      title: "Реализовать по Figma или FigCraft",
       prompt: "Реализуй поиск по {url} в рамках активных требований проекта. Включи состояния загрузки, ошибки, пустого ответа и результатов. Одно нажатие «Повторить» создаёт один запрос. Уточни недостающие решения. Проверь логику, сходство с макетом и адаптивность.",
       result: "Каждый сценарий связан с тестом или наблюдением. Подготовлены план UI, отчёты сравнения и итог проверок проекта.",
-      hint: "Используйте ссылку на родительский фрейм. Приложите требования к поведению и укажите модуль."
+      hint: "Укажите ссылку Figma или путь к .figcraft и ID родительского фрейма. Приложите требования к поведению и укажите модуль."
     }
   },
   {id: "ui", group: 0, skill: "ios-change",
     en: {
-      title: "Build the UI first from Figma",
+      title: "Build the UI first from a design",
       prompt: "Build the search flow from {url} in ui-first mode. Show loading, results and error states using local data. Record open questions about Retry. Verify the UI through stage 6 and stop before connecting the business logic.",
       result: "The verified UI has the status prototype/UI-only. Open questions are recorded and stages 7–8 are waiting for requirements.",
       hint: "Use this when the design is approved and the team is still deciding how the service should behave."
@@ -576,24 +577,24 @@ const recipes = [
       title: "Run Figma Full Cycle",
       prompt: "Build the search flow from {url} using stages 0–8. Check the existing requirements and current manifest. If work has started, resume at the first unmet dependency and keep results that are still valid.",
       result: "All checks share one change record and one manifest, just as they do in ios-change.",
-      hint: "Update the plugin prefix in older prompts. There is no need to run ios-change again for the same work."
+      hint: "Use this entry for Figma links. For a FigCraft file choose ios-change."
     },
     ru: {
       title: "Запустить Figma Full Cycle",
       prompt: "Реализуй поток поиска по {url} с этапами 0–8. Проверь существующие требования и текущий манифест. Если задача уже начата, продолжи с первой незакрытой зависимости. Сохрани проверенные результаты.",
       result: "Одна задача, один манифест и проверки того же процесса, что у ios-change.",
-      hint: "Для старых запросов замените префикс плагина. Второй запуск ios-change для той же работы не нужен."
+      hint: "Эта команда предназначена для ссылок Figma. Для файла FigCraft выберите ios-change."
     }
   },
   {id: "spec", group: 2, skill: "figma-feature-spec",
     en: {
-      title: "Write a spec from Figma",
-      prompt: "Write a specification from {url}. List screens, states, transitions, assets and the corresponding Figma nodes. Separate confirmed requirements from open questions. Do not write code or import assets.",
+      title: "Write a spec from a design",
+      prompt: "Write a specification from {url}. List screens, states, transitions, assets and the corresponding design nodes. Separate confirmed requirements from open questions. Do not write code or import assets.",
       result: "A specification, an asset inventory and questions about behavior that still needs confirmation.",
-      hint: "For one screen, specify scope=screen. For a flow, link to its parent frame."
+      hint: "For one screen, specify scope=screen. For a flow, identify its parent frame."
     },
     ru: {
-      title: "Получить спецификацию из Figma",
+      title: "Получить спецификацию по макету",
       prompt: "Подготовь спецификацию по {url}. Перечисли экраны, состояния, переходы, ресурсы и их узлы. Отдели подтверждённые требования от открытых вопросов. Не пиши код и не импортируй ресурсы.",
       result: "Спецификация со списком ресурсов и вопросами о неподтверждённом поведении.",
       hint: "Для одного экрана явно укажите scope=screen. Для потока выберите содержащий его фрейм."
@@ -643,13 +644,13 @@ const recipes = [
   },
   {id: "compare", group: 3, skill: "figma-design-compare",
     en: {
-      title: "Compare the UI with Figma",
+      title: "Compare the UI with a design",
       prompt: "Compare the search error state with {url}. Check spacing, text, colors, artwork and button placement at the same screen size. Record the design version, include side-by-side images and rank the differences by severity. Report only. Make no edits.",
       result: "The report includes image pairs, differences and a clear list of any cases left unchecked.",
       hint: "Attach native screenshots or describe how to reach the screen. Specify the device and acceptable deviations."
     },
     ru: {
-      title: "Сравнить реализацию с Figma",
+      title: "Сравнить реализацию с макетом",
       prompt: "Сравни состояние ошибки поиска с {url}. Сверь отступы, текст, цвета, графику и положение кнопки на том же размере. Укажи версию макета, приложи пары изображений и ранжируй различия. Только отчёт, без исправлений.",
       result: "Отчёт с проверенными парами, отклонениями и явно отмеченными непроверенными случаями.",
       hint: "Приложите нативные снимки или дайте маршрут к экрану, укажите устройство и разрешённые отклонения."
@@ -660,13 +661,13 @@ const recipes = [
       title: "Check layouts across screen sizes",
       prompt: "Check the search screen at the smallest and largest supported sizes. Cover long strings, loading and error states, the keyboard and supported appearance modes. Report clipping and overlaps. Make no edits.",
       result: "A table lists the result, evidence and limitations for each configuration.",
-      hint: "This check works without Figma. Identify the most important states and the configurations your project supports."
+      hint: "This check works without a design. Identify the most important states and the configurations your project supports."
     },
     ru: {
       title: "Проверить адаптивность",
       prompt: "Проверь экран поиска на минимальном и максимальном поддерживаемых размерах. Учти длинные строки, состояния ошибки и загрузки, клавиатуру и поддерживаемые темы. Отметь обрезки и перекрытия. Только отчёт.",
       result: "Матрица конфигураций с результатом, подтверждением и ограничениями по каждой строке.",
-      hint: "Эта проверка доступна без Figma. Задайте приоритетные состояния и границы поддержки проекта."
+      hint: "Эта проверка доступна без макета. Задайте приоритетные состояния и границы поддержки проекта."
     }
   },
   {id: "phone", group: 3, skill: "device-usage",
@@ -696,7 +697,8 @@ const prefix = skill => (client === 'codex' ? '$' : '/') + 'ios-full-cycle-devel
 
 function promptFor(recipe, sample = false) {
   const id = sample ? 'search-retry' : ($('task').value.trim() || 'search-retry').replace(/\s+/g, '-');
-  const url = sample ? ui().design : $('design').value.trim() || ui().design;
+  const placeholder = recipe.id === 'legacy' ? (page.lang === 'ru' ? '<ссылка Figma>' : '<Figma URL>') : ui().design;
+  const url = sample ? placeholder : $('design').value.trim() || placeholder;
   const intro = needsTask(recipe) ? ui().change + id + '. ' : '';
   return intro + recipe[page.lang].prompt.replace('{url}', () => url);
 }
@@ -789,7 +791,7 @@ for (const id of ['task', 'design']) $(id).addEventListener('input', update);
 for (const row of $('directory').rows) {
   const skill = row.querySelector('code');
   const link = document.createElement('a');
-  link.href = 'https://github.com/gwair1989/ios-full-cycle-development/blob/v0.1.0/skills/' + skill.textContent + '/SKILL.md';
+  link.href = 'https://github.com/gwair1989/ios-full-cycle-development/blob/v0.2.0/skills/' + skill.textContent + '/SKILL.md';
   skill.replaceWith(link);
   link.append(skill);
   const example = document.createElement('button');

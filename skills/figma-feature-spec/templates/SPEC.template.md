@@ -1,17 +1,17 @@
 # {{FEATURE_NAME}} — Feature Spec
 
 Status: **DRAFT (stage 1 — spec before implementation)**
-Design source: Figma file `{{FILE_KEY}}` — frame `{{ROOT_NAME}}` (`{{ROOT_NODE_ID}}`), {{FRAME_COUNT}} frames = {{SCREEN_COUNT}} unique screens.
+Design source: {{PROVIDER}} document `{{DOCUMENT_ID}}` at `{{VERSION}}` — frame `{{ROOT_NAME}}` (`{{ROOT_NODE_ID}}`), {{FRAME_COUNT}} frames = {{SCREEN_COUNT}} unique screens.
 Entry point: {{ENTRY_POINT}}.
 Exit point: {{EXIT_POINT}}.
 
-Stage numbers follow `figma-full-cycle`. Standalone use of `figma-feature-spec` produces only this spec.
+Stage numbers follow the `ios-change` design route. Standalone use of `figma-feature-spec` produces only this spec.
 
 ## Legend
 
 - **View** — the SwiftUI View name. Filled in at stage 3 (UI implementation). For now, the suggested name in parentheses.
 - **Logic** — a draft. `Data/API` marked `TBD` is detailed at stage 7 (business logic and services).
-- **Assets** — Figma node-ids for import via the `import-figma-assets` skill (stage 2).
+- **Assets** — Design node IDs for import via the `import-figma-assets` skill (stage 2).
 - Copy typos present in the design are marked `⚠️ typo`; the code uses the corrected strings through the centralized copy mechanism.
 
 ## Architecture note
@@ -31,7 +31,7 @@ not mandatory framework types. -->
 
 ### {{N}}. {{SCREEN_NAME}}
 
-- **Figma:** [{{NODE_ID}}]({{FIGMA_URL}}){{EXTRA_STATE_LINKS}}
+- **Design node** `{{NODE_ID}}` {{PORTABLE_REFERENCE_AND_OTHER_STATES}}
 - **View:** _TBD_ (suggested `{{SUGGESTED_VIEW}}`)
 - **Description:** {{DESCRIPTION}}
 - **States:** {{STATES_OR_NONE}}
@@ -71,7 +71,7 @@ field dependencies, what ships as a stub, back behavior, how the flow is exited.
 - **Stage 2:** import and validate assets from the node-id inventory.
 - **Stage 3:** implement the SwiftUI screens and architecture skeleton; fill in the real `View` names.
 - **Stage 4 (conditional):** refactor the UI when complexity, view size or lint findings require it.
-- **Stage 5:** compare the implemented screens with the pinned Figma design, including a non-reference device size.
+- **Stage 5:** compare the implemented screens with the pinned design, including a non-reference device size.
 - **Stage 6:** validate adaptivity across the required devices, appearances, content sizes, locales and keyboard states.
 - **Stage 7:** implement business logic and runtime navigation under the resolved architecture; verify with tests.
 - **Stage 8:** complete final review, repeat affected checks and record the verified outcome under the project’s local commit policy.

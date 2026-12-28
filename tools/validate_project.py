@@ -192,9 +192,15 @@ def check_modules(graph):
     shared = ROOT / "references"
     nested = tests.parent / "references"
     change = SKILLS / "ios-change/SKILL.md"
-    design = change.parent / "references/figma.md"
+    design = change.parent / "references/design.md"
     alias = SKILLS / "figma-full-cycle/SKILL.md"
-    require(change in graph[alias] and design in graph[change], "Missing Figma route")
+    require(change in graph[alias] and design in graph[change], "Missing design route")
+    sources = shared / "design-source.md"
+    for entry in (design, SKILLS / "figma-feature-spec/SKILL.md", SKILLS / "import-figma-assets/SKILL.md",
+                  SKILLS / "figma-design-compare/SKILL.md"):
+        require(sources in graph[entry], f"Missing design source contract in {entry.parent.name}")
+    for provider in ("figma-mcp-acquisition.md", "figcraft.md"):
+        require(shared / provider in graph[sources], f"Missing design provider {provider}")
     for number in range(9):
         stage = design.parent / f"stages/stage-{number}.md"
         require(stage in graph[design], f"Missing stage {number}")

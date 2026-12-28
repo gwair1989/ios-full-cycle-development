@@ -1,19 +1,21 @@
 ---
 name: import-figma-assets
-description: Import Figma assets into Apple Xcode projects while preserving vector artwork and generating complete 1x/2x/3x raster image sets. Use when implementing iOS, iPadOS, macOS, watchOS, tvOS, or visionOS UI from a Figma URL or node ID; downloading PNG, SVG, or PDF resources from Figma; creating or updating Assets.xcassets image sets; or wiring Figma artwork into SwiftUI, UIKit, or AppKit code.
+description: Import selected Figma or FigCraft (.figcraft) layers into Xcode asset catalogs, preserving SVG or PDF artwork and generating complete PNG image sets for Apple platforms.
 ---
 
-# Import Figma Assets
+# Import design assets
 
-Import production artwork from an exact Figma node into an existing Xcode asset catalog. Preserve vectors as vectors; derive raster variants from one verified 3x PNG.
+Import production artwork from an exact design node into an existing Xcode asset catalog. Preserve vectors as vectors; derive raster variants from one verified 3x PNG.
 
 ## Follow the required flow
 
 For Xcode operations verify Xcode 27.3+ in the selected environment, locally and on CI. Reuse current version evidence or check `xcodebuild -version`. Report an older or unknown toolchain and continue independent inspection.
 
-Inside the Figma pipeline (`ios-change` or `figma-full-cycle`), route all reads, MCP downloads and export retries through the main thread's single reader. Reuse current evidence for the exact node and requested format. Delegated asset work uses local files and reports any gaps to the caller.
+Inside the design pipeline (`ios-change` or `figma-full-cycle`), route all reads, exports and export retries through the main thread's single reader. Reuse current evidence for the exact node and requested format. Delegated asset work uses local files and reports any gaps to the caller.
 
-1. Load the Figma workflow skill your agent's catalog actually registers before calling Figma tools, and follow its required context-first workflow. Take the name from the live catalog, not from memory; inside the Figma pipeline (`ios-change` or `figma-full-cycle`), reuse the `design-to-code-workflow` binding already recorded in the capability ledger. Tool names below (`get_design_context`, `get_screenshot`, `download_assets`) are the Figma MCP defaults — use the actual registered names when the server prefixes or renames them.
+1. Use the [design source contract](../_ios-full-cycle-shared/references/design-source.md).
+   Resolve a Figma URL or a local FigCraft file and exact layer ID. Reuse the caller's provider
+   and pin. For standalone work verify the selected source before export.
 2. Inspect the repository before downloading anything:
    - Locate the relevant `.xcodeproj` or `.xcworkspace`, target, platform, and existing `Assets.xcassets` catalogs.
    - Before changing project configuration, inspect its internal format: property-list `.pbxproj`
@@ -24,32 +26,32 @@ Inside the Figma pipeline (`ios-change` or `figma-full-cycle`), route all reads,
      [Apple's format guide](https://developer.apple.com/documentation/xcode/updating-your-xcode-project-configuration-file-format).
    - Follow the project's existing asset naming, rendering-mode, namespace, and code-access conventions.
    - Search all catalogs assigned to the target for the intended qualified asset name. Treat namespace-providing groups as part of the runtime name.
-3. Obtain the exact node's design context. If truncated, use metadata to select the smallest exact node. Verify the node screenshot before downloading assets. In the pipeline, reuse an adequate embedded or cached screenshot. Otherwise request `get_screenshot`.
+3. Obtain the exact node's design context. If truncated, use metadata to select the smallest exact node. Verify the node screenshot before downloading assets. In the pipeline, reuse an adequate embedded or cached screenshot. Otherwise obtain a reference through the selected provider.
 4. Classify each production asset as vector, raster, or mixed before exporting it.
-5. Download only the exact assets used by the implementation. Never use the inspection screenshot as a production asset.
-6. Create or update the image set, reference its catalog name from UI code, build the affected target, and compare the result with the Figma screenshot.
+5. Export only the exact assets used by the implementation. Never use the inspection screenshot as a production asset.
+6. Create or update the image set, reference its catalog name from UI code, build the affected target, and compare the result with the design reference.
 
 ## Classify and export
 
 ### Vector
 
-Treat artwork as vector only when its production representation has no bitmap image fill and Figma can export it faithfully as SVG or PDF. Export at 1x, preserve vector data, and do not create raster scale variants.
+Treat artwork as vector only when its production representation has no bitmap image fill and the provider can export it faithfully as SVG or PDF. Export at 1x, preserve vector data, and do not create raster scale variants.
 
 Prefer the vector format already used by the project. If the project has no convention, prefer SVG when the target's Xcode/deployment setup supports it; otherwise use PDF.
 
 ### Raster
 
-Treat PNG artwork, bitmap image fills, photos, and effects that require flattening as raster. Call `download_assets` for the exact node with both `defaultFormat: "png"` and `defaultScale: 3`; this installed skill represents the user's standing request to override node export settings with a 3x PNG production render.
+Treat PNG artwork, bitmap image fills, photos, and effects that require flattening as raster. Export the exact node at 3x. For FigCraft use the [native export](../_ios-full-cycle-shared/references/figcraft.md#exact-assets) with `--scale 3`. For Figma use `download_assets` with `defaultFormat: "png"` and `defaultScale: 3`.
 
-Before running the generator, verify that the returned exported render is PNG and that each pixel dimension matches the Figma logical bound multiplied by three, allowing at most one pixel of rounding per axis. If format or dimensions do not match, do not interpret the file as 3x: retry the exact export once, then stop with the mismatch rather than producing mislabeled scale variants.
+Before running the generator, verify that the returned exported render is PNG and that each pixel dimension matches the design’s logical bound multiplied by three, allowing at most one pixel of rounding per axis. If format or dimensions do not match, do not interpret the file as 3x: retry the exact export once, then stop with the mismatch rather than producing mislabeled scale variants.
 
 Use the exported node render, not an arbitrary raw uploaded source. Use a raw source image only when all of these are true:
 
 - It is the intended production layer without surrounding layout or effects.
-- Its pixel dimensions match the Figma logical bounds multiplied by three, allowing at most one pixel of rounding per axis.
-- Using it preserves the appearance shown in the Figma screenshot.
+- Its pixel dimensions match the design’s logical bounds multiplied by three, allowing at most one pixel of rounding per axis.
+- Using it preserves the appearance shown in the design reference.
 
-Verify dimensions before generation. Fractional Figma bounds may produce a dimension not divisible by three; the bundled generator adjusts only the canvas to the nearest divisible dimension with a maximum one-pixel crop or transparent pad per axis. It must not resample or geometrically distort the 3x artwork during this normalization.
+Verify dimensions before generation. Fractional layer bounds may produce a dimension not divisible by three; the bundled generator adjusts only the canvas to the nearest divisible dimension with a maximum one-pixel crop or transparent pad per axis. It must not resample or geometrically distort the 3x artwork during this normalization.
 
 ### Mixed
 
@@ -57,7 +59,7 @@ Treat a node containing vectors plus bitmap content, raster-only effects, or cli
 
 ## Create the Xcode image set
 
-Download exported files into a temporary directory, not into the repository root. Choose the existing catalog assigned to the affected target, then run the bundled generator from this skill directory:
+Write verified exports to a temporary directory, not into the repository root. Choose the existing catalog assigned to the affected target, then run the bundled generator from this skill directory:
 
 ```zsh
 scripts/generate_xcode_imageset.zsh \
@@ -93,7 +95,7 @@ Set rendering intent explicitly when the design or project convention requires i
 - Pass `--rendering-intent original` for artwork that must retain its colors.
 - Omit the option to preserve Xcode's default behavior. During a safe replacement, inherit a supported existing intent when the option is omitted.
 
-If the Figma design supplies light, dark, high-contrast, language-direction, device, or other appearance variants, do not collapse them into this one-input generator. Build the complete variant image set by following the project's existing catalog structure, then validate every slot and build the target.
+If the design supplies light, dark, high-contrast, language-direction, device, or other appearance variants, do not collapse them into this one-input generator. Build the complete variant image set by following the project's existing catalog structure, then validate every slot and build the target.
 
 The generator refuses to overwrite an existing `.imageset`. Inspect the existing asset and its references first. Pass `--replace` only when replacement is within the user's requested change and the chosen catalog and asset name have been verified. Replacement is allowed only for a plain image set shaped like this generator's output, optionally with a supported rendering intent. The generator must refuse appearances, localization, compression settings, device variants, other metadata, or untracked files so nothing can be silently discarded.
 
@@ -114,7 +116,7 @@ Reuse generated asset-symbol accessors when the project enables them. Preserve t
 - Confirm vectors remain a single vector representation.
 - Confirm no conflicting qualified asset name exists in another catalog assigned to the target.
 - Use the caller’s selected build route or follow user and project commands before optional providers. Build the affected scheme or target and resolve asset-catalog warnings or errors.
-- Compare the rendered UI with the exact Figma screenshot at relevant appearances and device scales.
+- Compare the rendered UI with the exact design reference at relevant appearances and device scales.
 - Remove temporary downloads after successful verification.
 
 ## Guardrails

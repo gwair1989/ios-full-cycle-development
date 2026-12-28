@@ -1,10 +1,10 @@
 # Capability discovery contract
 
-Follow the [orchestrator’s preflight order](figma.md#preflight). Resolve bundled identities by their actual registered names, including plugin namespaces. Check other candidates against the current catalog. A name in an adapter is an example.
+Follow the [orchestrator’s preflight order](design.md#preflight). Resolve bundled identities by their actual registered names, including plugin namespaces. Check other candidates against the current catalog. A name in an adapter is an example.
 
 ## Preflight checks
 
-- Before any Figma call, complete the [architecture decision](figma.md#project-architecture--documentation-or-user-decision), six UI rows and compact Strings inventory when applicable. Verify transport, parsed file and node, single reader and disabled writes.
+- Before reading design evidence, complete the [architecture decision](design.md#project-architecture--documentation-or-user-decision), six UI rows and compact Strings inventory when applicable. Verify transport, source identity and node, single reader and disabled writes.
 - Resolve `design-to-code-workflow` independently of `platform-design-translator`. Use the registered workflow before context calls, or record its fallback. Never declare an unloaded skill.
 - Verify the bundled template with `python3 <skill-root>/scripts/ui_plan.py validate --plan <skill-root>/templates/UI_PLAN.template.json --phase ui --allow-placeholders`. Never use that flag on feature plans.
 - After the access probe, record the ledger and batch missing requirements without fallbacks through the adapter. Reuse probes across stages. Keep optional diagnostics out of startup.
@@ -22,11 +22,23 @@ Use the adapter to find candidates for the required roles. Treat descriptions an
 
 For each binding keep: exact registered name, kind (`skill / mcp-tool / mcp-resource / plugin / script / cli`), origin (`repo-internal / vendor-official / third-party / project-local`), the description evidence that matched a role, and the role it was bound to. Names go into the ledger **verbatim**, including prefixes — a shortened alias breaks the next call.
 
-`vendor-official` means the tool is published by the owner of the system it drives (the Figma design source, the framework's author, the platform vendor), verified from the registered server/publisher/namespace — not from the name resembling an official one.
+`vendor-official` means the tool is published by the owner of the system it drives (the selected design source, the framework's author, the platform vendor), verified from the registered server/publisher/namespace — not from the name resembling an official one.
 
-## 2. Figma access probe
+## 2. Design access probe
 
-The design source is the one dependency the whole cycle rests on. Probe it in this order and record each step in the ledger:
+Follow the [selected provider](../../_ios-full-cycle-shared/references/design-source.md).
+Keep a single reader. Record the check results once in the ledger and reuse them in every specialist.
+
+### FigCraft
+
+For a saved `.figcraft` file use [the local reader](../../_ios-full-cycle-shared/references/figcraft.md).
+Verify the SHA-256, document alias, selected parent and child map. Test scoped context and reference
+export with the available engine. Record exact artwork export support separately. Mark the stage 5
+credential `not applicable`. Skip all Figma probes, auth checks and Figma workflow declarations.
+
+### Figma only
+
+Probe in this order and record each step in the ledger.
 
 | Step | What is verified | Failure handling |
 |---|---|---|
@@ -46,8 +58,8 @@ Each role is a slot. `pinned` roles are satisfied by this repository and are nev
 
 | Role | Required capability | Binding | Stages | Missing → |
 |---|---|---|---|---|
-| `feature-spec` | Figma frame → written feature spec + node inventory | pinned: `figma-feature-spec` | 1 | blocker (repo broken) |
-| `asset-import` | exact Figma node bytes → project asset catalog, vector preserved, raster variants complete | pinned: `import-figma-assets` | 2 | blocker (repo broken) |
+| `feature-spec` | design frame → written feature spec + node inventory | pinned: `figma-feature-spec` | 1 | blocker (repo broken) |
+| `asset-import` | exact provider node bytes → project asset catalog, vector preserved, raster variants complete | pinned: `import-figma-assets` | 2 | blocker (repo broken) |
 | `adaptive-layout` | canonical SwiftUI layout and pager rules | pinned: `swiftui-adaptive-layout` | 1 (paging), 3–6, 8 | blocker (required companion missing) |
 | `compact-layout` | fit a single screen within usable height and preserve the reference design | pinned: `swiftui-compact-layout` | 3, 6 (when needed) | report missing companion if needed |
 | `physical-device-control` | physical iPhone walkthroughs, Device Hub input recovery, screenshots and logs | bundled `device-usage`, only when physical checks are requested | 5–7 (conditional) | report missing device skill / desktop control; preserve CLI diagnostics and mark required UI checks blocked |
@@ -56,7 +68,7 @@ Each role is a slot. `pinned` roles are satisfied by this repository and are nev
 | `layout-color-guard` | mechanical LAY/COL detection over the feature's changed files | the project's own guard when documentation names one, else pinned: `<shared-root>/scripts/ui_guard.py` | 3, 8 | blocker (repo broken) |
 | `manifest-read` | read-only section reads of the manifest and contract source digests | pinned: `scripts/manifest.py` | resume, 1–8 | read the manifest whole; the stages still run |
 | `screenshot-geometry` | mechanical letterbox / clipping / background / structure check between a render and a mock of any size | pinned: `<shared-root>/scripts/design_geometry.py` (needs `sips`) | 5, 6 | compare every pair by eye and record that the mechanical filter did not run |
-| `design-source-read` | authenticated scoped reads of the pinned Figma nodes | discovered MCP toolset | 1, 2, 3, 5, 8 | blocker |
+| `design-source-read` | scoped reads of the pinned source | selected provider CLI or MCP | 1, 2, 3, 5, 8 | blocker |
 | `design-to-code-workflow` | the design vendor's own required workflow for translating design context into code; the name that must be declared when the vendor's read tools log it | discovered, `vendor-official` preferred | 1, 3 | never fake the declaration: use the discovered generic implementation skill, else the UI Plan + project contract path, and record `degraded` |
 | `platform-design-translator` | translating design context into the project's UI framework idiom | discovered | 3 | generic implementation skill + the project's UI skills |
 | `platform-ui-idiom` | idiomatic construction, composition and state flow for the project's UI stack | discovered | 3, 4 | project documentation + existing screens as precedent, bounded by the resolved contracts |
@@ -112,10 +124,10 @@ A discovered candidate that would widen scope beyond the resolved project contra
 
 ## 6. Ledger
 
-The result lives in the manifest's capability ledger per [`../templates/PIPELINE.template.md`](../templates/PIPELINE.template.md): one row per role with binding, kind/origin, capability evidence, status and affected stages, plus the Figma access probe rows.
+The result lives in the manifest's capability ledger per [`../templates/PIPELINE.template.md`](../templates/PIPELINE.template.md): one row per role with binding, kind/origin, capability evidence, status and affected stages, plus the design access probe rows.
 
 Statuses: `ready` (bound and probed), `degraded` (bound with a documented fallback or a missing optional capability), `fallback` (no tool; the role's manual path is in use), `blocked` (no path and no fallback), `stale` (binding changed since it was recorded).
 
 A stage does not start while one of its roles is `blocked`, or while its binding is `stale` and unreconciled. `degraded` and `fallback` do not block — they must be visible in the ledger and, where they change the result, in the stage's gate evidence.
 
-On resume: re-run the sweep and the access probe cheaply (listing + identity), compare against the ledger, and update only what moved. A changed binding for an already-executed stage does not retroactively invalidate its commit; it marks the dependent gates `stale` if the output would differ.
+On resume: re-run the sweep and the access probe cheaply for the recorded provider (listing, identity and live pin), compare against the ledger, and update only what moved. A changed binding for an already-executed stage does not retroactively invalidate its commit; it marks the dependent gates `stale` if the output would differ.

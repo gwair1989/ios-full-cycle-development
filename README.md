@@ -2,11 +2,11 @@
 
 **English** · [Русский](README.ru.md)
 
-`ios-full-cycle-development` brings 11 skills to Codex and Claude Code for working on existing Swift and SwiftUI apps. Use `ios-change` to take a feature or bug fix from requirements through verification, or call any skill directly. You can fix a logic bug or build a screen from written requirements without Figma.
+`ios-full-cycle-development` brings 11 skills to Codex and Claude Code for working on existing Swift and SwiftUI apps. Use `ios-change` to take a feature or bug fix from requirements through verification, or call any skill directly. Build screens from a Figma link, a saved FigCraft file or written requirements.
 
-[Download the interactive HTML guide](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.1.0/best-practices.html) · [Русский](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.1.0/best-practices.ru.html) · [Source file](docs/best-practices.html)
+[Download plugin 0.2.0 (ZIP)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.0/ios-full-cycle-development-0.2.0.zip) · [English guide (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.0/best-practices.html) · [Руководство на русском (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.0/best-practices.ru.html)
 
-Each file works offline. Switch between English and Russian without losing your selected prompt, client, form entries or review checklist.
+Both guides work offline. Switch between English and Russian without losing your selected prompt, client, form entries or review checklist.
 
 ## Install the plugin
 
@@ -33,7 +33,7 @@ claude plugin marketplace add "$PWD"
 claude plugin install ios-full-cycle-development@ios-full-cycle-development-local
 ```
 
-Start a new session in your app's directory. Select a skill by its full name, including the `ios-full-cycle-development:` prefix. Installation registers the commands. The agent works on your project, reads Figma or interacts with a device only when requested.
+Start a new session in your app's directory. Select a skill by its full name, including the `ios-full-cycle-development:` prefix. Installation registers the commands. The agent works on your project, reads a design or interacts with a device only when requested.
 
 ## Example requests
 
@@ -58,13 +58,13 @@ In Claude Code, put `/` before the same full skill name.
 
 | Skill | What it does |
 |---|---|
-| [ios-change](skills/ios-change/SKILL.md) | Start or resume a change and verify the acceptance scenarios, with or without Figma. |
+| [ios-change](skills/ios-change/SKILL.md) | Start or resume a change and verify the acceptance scenarios, from Figma, FigCraft or text. |
 | [prepare-ios-project](skills/prepare-ios-project/SKILL.md) | Review or configure project instructions, build commands and documentation. |
 | [prepare-ios-tests](skills/prepare-ios-tests/SKILL.md) | Diagnose slow checks. Configure test levels and time budgets on explicit request. |
 | [figma-full-cycle](skills/figma-full-cycle/SKILL.md) | Enter the Figma workflow directly using the original skill name and stages 0–8. |
 | [figma-feature-spec](skills/figma-feature-spec/SKILL.md) | Turn a design into a specification, scenarios and an asset inventory. |
 | [import-figma-assets](skills/import-figma-assets/SKILL.md) | Import artwork into an Xcode asset catalog. |
-| [figma-design-compare](skills/figma-design-compare/SKILL.md) | Compare the implementation with a specific version of a Figma design. |
+| [figma-design-compare](skills/figma-design-compare/SKILL.md) | Compare the implementation with a specific version of a Figma or FigCraft design. |
 | [swiftui-adaptive-layout](skills/swiftui-adaptive-layout/SKILL.md) | Build or review adaptive SwiftUI layouts. |
 | [swiftui-compact-layout](skills/swiftui-compact-layout/SKILL.md) | Measure and adjust a screen to fit shorter displays. |
 | [swiftui-adaptivity-check](skills/swiftui-adaptivity-check/SKILL.md) | Check layouts across screen sizes, UI states and supported configurations. |
@@ -74,10 +74,21 @@ In Claude Code, put `/` before the same full skill name.
 
 1. The agent checks the working directory, Git state, module instructions, active change and project commands. It reuses existing decisions and runs full project setup only on request.
 2. For a bug fix, the agent reproduces the issue, makes a focused change and checks related scenarios. For a screen described in text, it checks the UI against the acceptance criteria and looks for regressions.
-3. The [Figma workflow](skills/ios-change/references/figma.md) keeps stages 0–8. In `ui-first` mode the agent stops after UI verification at stage 6 and records `prototype/UI-only`. When you supply the remaining requirements, it resumes the same change and rechecks affected states.
+3. The [design workflow](skills/ios-change/references/design.md) keeps stages 0–8. In `ui-first` mode the agent stops after UI verification at stage 6 and records `prototype/UI-only`. When you supply the remaining requirements, it resumes the same change and rechecks affected states.
 4. The agent links each required scenario to its result, runs project checks and reports missing verification and CI status separately. Publishing, opening a pull request and merging each require separate approval.
 
-Figma changes use the existing requirements document, `docs/<feature>_PIPELINE.md` and `docs/<feature>_UI_PLAN.json`. On resume, the [validator](skills/ios-change/references/ui-plan-contract.md) checks the original base commit, Figma file, node, design version and link to the active change. The `--check-recorded` option verifies the recorded plan path, schema, phase, status and SHA-256 digest. For a small fix without a design, use the project's existing change record.
+Design changes use the existing requirements document, `docs/<feature>_PIPELINE.md` and `docs/<feature>_UI_PLAN.json`. On resume, the [validator](skills/ios-change/references/ui-plan-contract.md) checks the original base commit, provider, document, node, design version and link to the active change. The `--check-recorded` option verifies the recorded plan path, schema, phase, status and SHA-256 digest. For a small fix without a design, use the project's existing change record.
+
+## Design sources
+
+`ios-change` selects the [provider](skills/_ios-full-cycle-shared/references/design-source.md) from a Figma link or a saved `.figcraft` file. The standalone `figma-feature-spec`, `import-figma-assets` and `figma-design-compare` commands support both sources. `figma-full-cycle` remains the direct Figma entry point.
+
+```text
+$ios-full-cycle-development:ios-change Build the checkout flow from ~/Design/Checkout.figcraft, frame 42. UI only for now.
+$ios-full-cycle-development:figma-feature-spec List the screens and assets in ~/Design/Checkout.figcraft, frame 42.
+```
+
+For [FigCraft](skills/_ios-full-cycle-shared/references/figcraft.md), install the official [figcraft-cli](https://github.com/storytold/figcraft/releases) on PATH (tested with 0.21.0) or use a configured headless FigCraft MCP server. Python can list pages and frames without either engine. Full context, references and artwork require an engine. Figma credentials are unnecessary. Omit the frame ID to identify the right container from the local inventory. The reader checks the saved document’s SHA-256 and the scope of mapped nodes. Save any editor changes before resuming.
 
 ## Install individual skills
 
@@ -109,7 +120,7 @@ Keep the original sources until you verify the new installation. Enable one vers
 | `$figma-full-cycle:figma-full-cycle` | `$ios-full-cycle-development:figma-full-cycle` or `$ios-full-cycle-development:ios-change` |
 | `$figma-full-cycle:figma-design-compare` | `$ios-full-cycle-development:figma-design-compare` |
 
-For other Figma commands, only the prefix changes. To resume work, provide the existing change ID or path. The plugin supports pipeline manifest schema 17 and UI Plan schema 1. The [resume procedure](skills/ios-change/references/resume.md) preserves the original base commit and history. Update any scripts in your app separately. Installing the plugin leaves them untouched.
+For other Figma commands, only the prefix changes. To resume work, provide the existing change ID or path. New designs use manifest 18 and UI Plan 2. Existing Figma tasks retain manifest 17 and UI Plan 1 without migration. The [resume procedure](skills/ios-change/references/resume.md) preserves the original base commit and history. Update any scripts in your app separately. Installing the plugin leaves them untouched.
 
 ## Repository layout
 
@@ -117,7 +128,7 @@ Each command lives in [`skills/<name>/`](skills) with its own `SKILL.md` and `ag
 
 | Directory | Contents |
 |---|---|
-| `skills/<name>/references/` | Instructions for specific tasks. The client adapters and Figma stages live under [`ios-change/references/`](skills/ios-change/references). |
+| `skills/<name>/references/` | Instructions for specific tasks. The client adapters and design stages live under [`ios-change/references/`](skills/ios-change/references). |
 | `skills/<name>/assets/` and `templates/` | Files to adapt or copy into an app, such as the [CI example](skills/prepare-ios-project/assets/ci) and [change templates](skills/ios-change/templates). |
 | `skills/<name>/scripts/` | Helpers and their tests in `scripts/tests/`. |
 | [`skills/_ios-full-cycle-shared/`](skills/_ios-full-cycle-shared) | Common checks, configuration, references and assets used across workflows. |
@@ -127,6 +138,6 @@ Each command lives in [`skills/<name>/`](skills) with its own `SKILL.md` and `ag
 ## Requirements and verification
 
 - Scripts require Python 3.9+. The package requires Xcode 27.3+ for Xcode operations on macOS and in CI. It uses the project's own commands and test plan.
-- Reading designs requires an authenticated Figma MCP connection. Stage 5 of the full workflow also checks for `FIGMA_ACCESS_TOKEN`. Keep token values out of change records and messages. Physical iPhone testing requires separate authorization and a suitable connection.
+- Reading Figma requires an authenticated Figma MCP connection. Stage 5 of the Figma workflow also checks for `FIGMA_ACCESS_TOKEN`. Keep token values out of change records and messages. Physical iPhone testing requires separate authorization and a suitable connection.
 - Package tests require macOS, Git, Swift, `sips` and Node.js 22+. Run `./check.sh --quick` with one Python interpreter or `./check.sh` to test the available Python versions. These tests use temporary directories and local fixtures. Verify the actual app, design access and cloud CI as part of each project task.
 - This package combines `prepare-ios-project` (`9bf69b2`) and `figma-full-cycle` 1.4.2 (`eb17f08`). See [LICENSE](LICENSE) and the [device-usage license](skills/device-usage/LICENSE).

@@ -13,10 +13,10 @@ This stage enforces the canonical layout rules and COL-01…COL-09.
 
 Consume the validated UI Plan and resolved Project architecture contract.
 
-- A bound `design-to-code-workflow` is a mandatory workflow prerequisite before `get_design_context`; a bound `platform-design-translator` complements it, never replaces it.
-- Target: `clientLanguages=swift`, `clientFrameworks=swiftui`. Declare a name in `skillNames` only when that exact registered name was discovered **and** loaded (resource prefix per the acquisition contract).
+- A bound `design-to-code-workflow` is a mandatory workflow prerequisite before reading the selected provider’s context; a bound `platform-design-translator` complements it, never replaces it.
+- For Figma only, target `clientLanguages=swift`, `clientFrameworks=swiftui`. Declare a name in `skillNames` only when that exact registered name was discovered **and** loaded (resource prefix per the acquisition contract).
 - Then `platform-ui-idiom` + `app-architecture`: create the state owners, UI bindings and interaction interfaces required by the resolved architecture. Use its navigation and dependency boundaries; business logic and external side effects wait for stage 7. Local view state follows that architecture rather than a universal prohibition.
-- MCP and skill output is an intermediate structure; the UI Plan, spec and project contract define scope and behavior and forbid inferred navigation, data or persistence.
+- Provider and skill output is an intermediate structure; the UI Plan, spec and project contract define scope and behavior and forbid inferred navigation, data or persistence.
 
 Per area:
 
@@ -45,7 +45,7 @@ editing target membership/settings, follow the same reference's **Project config
 For an observed performance or async failure, use its optional **Diagnostics and targeted tests**
 path; successful preview rendering does not replace the build gate.
 
-Use local fixtures to inspect each distinct confirmed visual state from the [screen review](stage-1.md#screen-states-and-transitions) in a preview or simulator. Record observed content and visible actions for reuse in stages 5 and 6 wherever the evidence meets their requirements. For states with no frame, verify against documented expectations and distinguish this from a Figma comparison. Keep untested transitions pending for stage 7.
+Use local fixtures to inspect each distinct confirmed visual state from the [screen review](stage-1.md#screen-states-and-transitions) in a preview or simulator. Record observed content and visible actions for reuse in stages 5 and 6 wherever the evidence meets their requirements. For states with no frame, verify against documented expectations and distinguish this from a design comparison. Keep untested transitions pending for stage 7.
 
 ## Fallback
 

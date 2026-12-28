@@ -1,7 +1,7 @@
 {
   "name": "ios-full-cycle-development",
-  "version": "0.1.0",
-  "description": "Prepare Swift projects, deliver and resume iOS changes with or without Figma, and check implementation, layout and tests. Eleven independently callable skills.",
+  "version": "0.2.0",
+  "description": "Prepare Swift projects, deliver and resume iOS changes from Figma, FigCraft or written requirements, and check implementation, layout and tests. Eleven independently callable skills.",
   "author": {
     "name": "gwair1989",
     "url": "https://github.com/gwair1989"
@@ -11,20 +11,20 @@
   "interface": {
     "displayName": "iOS Full Cycle Development",
     "shortDescription": "iOS setup, implementation and verification",
-    "longDescription": "Prepare Swift projects, deliver and resume iOS changes with or without Figma, and check implementation, layout and tests. Eleven independently callable skills. Run ios-change for the complete workflow or invoke a single specialist. Keep the project’s architecture, existing change records and verification commands.",
+    "longDescription": "Prepare Swift projects, deliver and resume iOS changes from Figma, FigCraft or written requirements, and check implementation, layout and tests. Eleven independently callable skills. Run ios-change for the complete workflow or invoke a single specialist. Keep the project’s architecture, existing change records and verification commands.",
     "developerName": "gwair1989",
     "category": "Developer Tools",
     "defaultPrompt": [
       "Implement or resume an iOS change and verify the acceptance scenarios.",
       "Prepare this iOS project for agent development.",
       "Diagnose slow tests without changing the project.",
-      "Implement this Figma flow using the project's documented architecture.",
-      "Write a specification for this Figma parent frame.",
-      "Import these Figma assets into the Xcode project.",
+      "Implement this Figma or FigCraft flow using the project's documented architecture.",
+      "Write a specification for the selected frame in this .figcraft file.",
+      "Import these Figma or FigCraft assets into the Xcode project.",
       "Implement this adaptive SwiftUI layout with flexible containers and a shared pager where appropriate.",
       "Fit this SwiftUI screen on iPhone SE without scrolling and preserve the reference layout.",
-      "Compare these implemented screens with their Figma design.",
-      "Check SwiftUI adaptivity across supported devices without requiring Figma.",
+      "Compare these implemented screens with the selected design.",
+      "Check SwiftUI adaptivity across supported devices without requiring a design.",
       "Test the installed app on the connected iPhone through Device Hub."
     ],
     "brandColor": "#183C68",

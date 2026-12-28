@@ -2,7 +2,7 @@
 """Validate a compact, project-aware UI implementation plan.
 
 The validator intentionally does not generate SwiftUI. It verifies the
-machine-readable handoff between Figma/spec analysis and implementation so
+machine-readable handoff between design/spec analysis and implementation so
 that an agent receives small, actionable diagnostics before a build loop.
 """
 
@@ -19,21 +19,23 @@ from typing import Any, Iterable
 
 
 MAX_PLAN_BYTES = 2_000_000
-NODE_ID_RE = re.compile(r"^\d+[:-]\d+$")
 IDENTIFIER_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 PLACEHOLDER_RE = re.compile(r"<[A-Z][A-Z0-9_]*>")
 SKILL_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SKILL_ROOT.parent / "_ios-full-cycle-shared" / "scripts"))
+from design_sources import PROVIDERS
+
 BUNDLED_TEMPLATE = (SKILL_ROOT / "templates" / "UI_PLAN.template.json").resolve()
 
 VIEW_STATUSES = {"existing", "new", "tbd"}
 COMPONENT_KINDS = {"system", "project", "new"}
 TOKEN_KINDS = {"system", "project"}
 RESOLUTION_STATUSES = {"resolved", "tbd"}
-STATE_SOURCES = {"figma", "spec", "user", "project", "tbd"}
-INTERACTION_SOURCES = {"spec", "user", "figma-prototype", "tbd"}
+STATE_SOURCES = {"spec", "user", "project", "tbd"}
+INTERACTION_SOURCES = {"spec", "user", "tbd"}
 INTERACTION_STATUSES = {"resolved", "tbd", "waived"}
 UNKNOWN_STATUSES = {"open", "tbd", "resolved", "waived"}
-SOURCE_KINDS = {"figma", "project-doc", "code", "spec", "user"}
+SOURCE_KINDS = {"project-doc", "code", "spec", "user"}
 
 
 @dataclass(frozen=True)
@@ -299,18 +301,47 @@ class Validator:
         self.string(waiver, "reason", f"{path}.reason")
         self.string(waiver, "evidence", f"{path}.evidence")
 
+    def validate_pin(self, plan: dict[str, Any], legacy: bool) -> None:
+        key = "figma_pin" if legacy else "design_pin"
+        other = "design_pin" if legacy else "figma_pin"
+        if other in plan:
+            self.error(f"$.{other}", other, f"only {key}", "Do not mix design schemas.")
+        path = f"$.{key}"
+        pin = self.mapping(plan, key, path)
+        name = "figma" if legacy else self.string(pin, "provider", path + ".provider")
+        self.provider = PROVIDERS.get(name)
+        if not legacy and name != pin.get("provider"):
+            self.error(path + ".provider", name, "a canonical provider ID", "Remove whitespace.")
+        if self.provider is None and not (self.allow_placeholders and name == "<PROVIDER>"):
+            self.error(path + ".provider", name, format_allowed(PROVIDERS),
+                       "Choose a registered design provider.")
+        document_key = "file_key" if legacy else "document_id"
+        document = self.string(pin, document_key, f"{path}.{document_key}")
+        self.node_id(pin, "parent_node_id", path + ".parent_node_id")
+        version = self.string(pin, "version", path + ".version")
+        if legacy or self.allow_placeholders:
+            return
+        if "file_key" in pin:
+            self.error(path + ".file_key", pin["file_key"], "document_id", "Use the schema 2 pin keys.")
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", document):
+            self.error(path + ".document_id", document, "a portable ID",
+                       "Use the Figma file key or FigCraft document alias, never a local path.")
+        if self.provider and not self.provider.version.fullmatch(version):
+            self.error(path + ".version", version, self.provider.version_hint,
+                       "Check the revision with the selected provider.")
+
     def node_id(self, parent: dict[str, Any], key: str, path: str) -> str:
         value = self.string(parent, key, path)
         if (
             value
             and not (self.allow_placeholders and contains_placeholder(value))
-            and not NODE_ID_RE.fullmatch(value)
+            and self.provider and not self.provider.node_id.fullmatch(value)
         ):
             self.error(
                 path,
                 value,
-                "a Figma node ID such as 123:456",
-                "Copy node-id from the Figma URL or metadata.",
+                self.provider.example,
+                "Copy the node ID from the selected document.",
             )
         return value
 
@@ -408,18 +439,16 @@ class Validator:
             return self.diagnostics
 
         version = value.get("schema_version")
-        if type(version) is not int or version != 1:
-            self.error(
-                "$.schema_version",
-                version,
-                "integer 1",
-                "Migrate the plan to the current bundled template before resume.",
-            )
+        if type(version) is not int or version not in (1, 2):
+            self.error("$.schema_version", version, "integer 1 or 2",
+                       "Use a supported UI Plan schema.")
+            return self.diagnostics
+        legacy = version == 1
+        nodes_key = "figma_nodes" if legacy else "design_nodes"
+        source_name = "figma" if legacy else "design"
+        prototype = source_name + "-prototype"
         self.string(value, "feature", "$.feature", identifier=True)
-        figma_pin = self.mapping(value, "figma_pin", "$.figma_pin")
-        self.string(figma_pin, "file_key", "$.figma_pin.file_key")
-        self.node_id(figma_pin, "parent_node_id", "$.figma_pin.parent_node_id")
-        self.string(figma_pin, "version", "$.figma_pin.version")
+        self.validate_pin(value, legacy)
 
         contract = self.mapping(value, "project_contract", "$.project_contract")
         manifest_path = self.string(contract, "manifest", "$.project_contract.manifest")
@@ -462,16 +491,20 @@ class Validator:
                     f"{screen_path}.id",
                     screen_id,
                     "a unique screen id",
-                    "Remove the duplicate; represent variants in figma_nodes/states.",
+                    f"Remove the duplicate. Represent variants in {nodes_key}/states.",
                 )
             screen_ids.add(screen_id)
             self.string(screen, "name", f"{screen_path}.name")
 
-            figma_nodes = self.sequence(screen, "figma_nodes", f"{screen_path}.figma_nodes", nonempty=True)
+            other_key = "design_nodes" if legacy else "figma_nodes"
+            if other_key in screen:
+                self.error(f"{screen_path}.{other_key}", other_key, f"only {nodes_key}",
+                           "Do not mix design schemas.")
+            design_nodes = self.sequence(screen, nodes_key, f"{screen_path}.{nodes_key}", nonempty=True)
             node_ids: set[str] = set()
             node_state_refs: list[tuple[str, str]] = []
-            for node_index, raw_node in enumerate(figma_nodes):
-                node_path = f"{screen_path}.figma_nodes[{node_index}]"
+            for node_index, raw_node in enumerate(design_nodes):
+                node_path = f"{screen_path}.{nodes_key}[{node_index}]"
                 if not isinstance(raw_node, dict):
                     self.error(node_path, raw_node, "an object", "Record node_id and state.")
                     continue
@@ -712,7 +745,7 @@ class Validator:
 
             states = self.sequence(screen, "states", f"{screen_path}.states", nonempty=True)
             state_ids: set[str] = set()
-            figma_sourced_states: list[tuple[str, str]] = []
+            design_sourced_states: list[tuple[str, str]] = []
             for state_index, raw_state in enumerate(states):
                 state_path = f"{screen_path}.states[{state_index}]"
                 if not isinstance(raw_state, dict):
@@ -731,10 +764,10 @@ class Validator:
                     raw_state,
                     "source",
                     f"{state_path}.source",
-                    STATE_SOURCES,
+                    STATE_SOURCES | {source_name},
                 )
-                if state_source == "figma":
-                    figma_sourced_states.append((f"{state_path}.source", state_id))
+                if state_source == source_name:
+                    design_sourced_states.append((f"{state_path}.source", state_id))
                 state_status = self.enum(
                     raw_state,
                     "status",
@@ -745,7 +778,7 @@ class Validator:
                     self.error(
                         f"{state_path}.source",
                         state_source,
-                        "figma, spec, user, or project provenance for a resolved state",
+                        f"{source_name}, spec, user, or project provenance for a resolved state",
                         "Record the evidence source or keep the state status tbd.",
                     )
                 if self.phase == "production" and state_status == "tbd":
@@ -756,7 +789,7 @@ class Validator:
                         "Resolve the visual state contract before production readiness.",
                     )
 
-            mapped_figma_states = {state for _, state in node_state_refs if state}
+            mapped_design_states = {state for _, state in node_state_refs if state}
             for state_path, state in node_state_refs:
                 if state and state not in state_ids and not (
                     self.allow_placeholders and contains_placeholder(state)
@@ -765,17 +798,17 @@ class Validator:
                         state_path,
                         state,
                         "a state id declared by this screen",
-                        "Add the state contract or correct the Figma node mapping.",
+                        "Add the state contract or correct the design node mapping.",
                     )
-            for source_path, state_id in figma_sourced_states:
-                if state_id and state_id not in mapped_figma_states and not (
+            for source_path, state_id in design_sourced_states:
+                if state_id and state_id not in mapped_design_states and not (
                     self.allow_placeholders and contains_placeholder(state_id)
                 ):
                     self.error(
                         source_path,
                         state_id,
-                        "a state backed by at least one figma_nodes mapping",
-                        "Map a Figma node to this state or use the actual state provenance.",
+                        f"a state backed by at least one {nodes_key} mapping",
+                        "Map a design node to this state or use the actual state provenance.",
                     )
             screen_states[screen_id] = state_ids
 
@@ -817,18 +850,18 @@ class Validator:
                     "source",
                     f"{interaction_path}.source",
                 )
-                if source == "figma":
+                if source == source_name:
                     self.error(
                         f"{interaction_path}.source",
                         source,
-                        format_allowed(INTERACTION_SOURCES),
-                        "Static Figma layers are not behavior evidence; use figma-prototype, spec, user, or tbd.",
+                        format_allowed(INTERACTION_SOURCES | {prototype}),
+                        f"Static layers are not behavior evidence. Use {prototype}, spec, user, or tbd.",
                     )
-                elif source and source not in INTERACTION_SOURCES:
+                elif source and source not in INTERACTION_SOURCES | {prototype}:
                     self.error(
                         f"{interaction_path}.source",
                         source,
-                        format_allowed(INTERACTION_SOURCES),
+                        format_allowed(INTERACTION_SOURCES | {prototype}),
                         f"Replace {source!r} with a supported value.",
                     )
                 status = self.enum(
@@ -846,7 +879,7 @@ class Validator:
                     self.error(
                         f"{interaction_path}.source",
                         source,
-                        "spec, user, or figma-prototype provenance for resolved behavior",
+                        f"spec, user, or {prototype} provenance for resolved behavior",
                         "Record the behavior evidence or keep the interaction status tbd.",
                     )
                 if from_state and from_state not in state_ids and not (
@@ -882,11 +915,11 @@ class Validator:
                     raw_source,
                     "kind",
                     f"{source_path}.kind",
-                    SOURCE_KINDS,
+                    SOURCE_KINDS | {source_name},
                 )
                 source_ref = self.string(raw_source, "ref", f"{source_path}.ref")
                 if (
-                    source_kind == "figma"
+                    source_kind == source_name
                     and source_ref
                     and source_ref not in node_ids
                     and not (self.allow_placeholders and contains_placeholder(source_ref))
@@ -894,8 +927,8 @@ class Validator:
                     self.error(
                         f"{source_path}.ref",
                         source_ref,
-                        "a node_id declared in this screen's figma_nodes",
-                        "Use the exact scoped Figma node ID that supports this mapping.",
+                        f"a node_id declared in this screen's {nodes_key}",
+                        "Use the exact scoped design node ID that supports this mapping.",
                     )
 
             unknowns = self.sequence(screen, "unknowns", f"{screen_path}.unknowns")
@@ -1025,12 +1058,14 @@ def check_manifest_inputs(
             raise ValueError(f"Expected one nonempty manifest header for {label}")
         return matches[0].strip() if matches else ""
 
-    schema = field("pipeline_schema_version", check_recorded)
-    if schema and (not schema.isdigit() or not 1 <= int(schema) <= 17):
+    legacy = plan["schema_version"] == 1
+    expected_schema = 17 if legacy else 18
+    schema = field("pipeline_schema_version", check_recorded or not legacy)
+    if schema and (not schema.isdigit() or not 1 <= int(schema) <= expected_schema):
         raise ValueError("Unsupported pipeline_schema_version. Reconcile with a compatible validator.")
-    current = bool(schema and int(schema) == 17)
-    if check_recorded and not current:
-        raise ValueError("Reconcile the legacy manifest with schema 17 before reusing evidence")
+    current = bool(schema and int(schema) == expected_schema)
+    if (check_recorded or not legacy) and not current:
+        raise ValueError(f"Expected manifest schema {expected_schema} for this UI Plan")
     if current:
         expected_name = plan["feature"] + "_PIPELINE.md"
         if Path(plan["project_contract"]["manifest"]).name != expected_name:
@@ -1041,18 +1076,25 @@ def check_manifest_inputs(
         if (len(changes) != 1 or not change_id.strip() or contains_placeholder(change_id)
                 or changes[0].strip().strip("`") != change_id):
             raise ValueError("Manifest Change differs from the active --change-id or is missing")
-    pin = field("Figma pin", current)
+    pin_key = "figma_pin" if legacy else "design_pin"
+    label = "Figma pin" if legacy else "Design pin"
+    if field("Design pin" if legacy else "Figma pin", False):
+        raise ValueError("Mixed manifest pin formats")
+    pin = field(label, current)
     if pin:
-        match = re.fullmatch(r"fileKey=(\S+)\s+node=(\d+[:-]\d+)\s+version=(\S+)\s+checked_at=([^\s<>]+)", pin)
+        prefix = r"fileKey=(?P<file_key>\S+)" if legacy else r"provider=(?P<provider>\S+)\s+document=(?P<document_id>\S+)"
+        match = re.fullmatch(
+            prefix + r"\s+node=(?P<parent_node_id>\S+)\s+version=(?P<version>\S+)\s+checked_at=[^\s<>]+", pin,
+        )
         if not match:
-            raise ValueError("Malformed Figma pin. Check fileKey, node, version and checked_at.")
-        recorded = dict(zip(("file_key", "parent_node_id", "version"), match.groups()))
-        for key, original in recorded.items():
-            value = plan["figma_pin"][key]
+            raise ValueError(f"Malformed {label}. Check document, node, version and checked_at.")
+        provider = PROVIDERS["figma" if legacy else plan[pin_key]["provider"]]
+        for key, original in match.groupdict().items():
+            value = plan[pin_key][key]
             if key == "parent_node_id":
-                original, value = original.replace("-", ":"), value.replace("-", ":")
+                original, value = provider.normalize(original), provider.normalize(value)
             if original != value:
-                raise ValueError(f"$.figma_pin.{key} differs from manifest Figma pin")
+                raise ValueError(f"$.{pin_key}.{key} differs from manifest {label}")
     base = field("Base", current)
     if base:
         original_base = re.fullmatch(r"\S+\s+@\s+([A-Fa-f0-9]{4,64})", base)
@@ -1128,6 +1170,13 @@ def validate_command(args: argparse.Namespace) -> int:
         if manifest_text is not None and project_root is not None:
             check_manifest_inputs(manifest_text, plan, plan_path, plan_hash, project_root,
                                   args.phase, args.check_recorded, args.change_id)
+            if plan["schema_version"] == 2:
+                pin = plan["design_pin"]
+                nodes = {item["node_id"] for screen in plan["screens"]
+                         for item in screen["design_nodes"] + screen["assets"]}
+                PROVIDERS[pin["provider"]].verify(args.design_file, pin["version"], pin["parent_node_id"], nodes)
+            elif args.design_file is not None:
+                raise ValueError("--design-file cannot be used with a legacy Figma plan")
     except (OSError, RuntimeError, ValueError) as exc:
         print(f"ERROR $: {exc}", file=sys.stderr)
         return 1
@@ -1142,7 +1191,7 @@ def validate_command(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Validate the compact UI implementation contract used by the iOS Change Figma route."
+        description="Validate the compact UI implementation contract used by the iOS Change design route."
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     validate = subparsers.add_parser("validate", help="Validate a UI Plan JSON file")
@@ -1168,6 +1217,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Permit <PLACEHOLDER> values when self-checking the bundled template",
     )
+    validate.add_argument("--design-file", type=Path, help="Saved .figcraft file for local pin and scope checks")
     validate.add_argument("--change-id", help="Expected native change ID or path from the active project record")
     validate.add_argument("--check-recorded", action="store_true",
                           help="Require current recorded path, schema, SHA-256, phase and status on resume")

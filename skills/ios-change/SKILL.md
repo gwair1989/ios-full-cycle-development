@@ -1,6 +1,6 @@
 ---
 name: ios-change
-description: Implement or resume a Swift or SwiftUI change in an existing iOS project, with or without Figma. Use for features, bug fixes, text-defined UI and full design flows, including UI-first delivery and later integration. Direct standalone setup, diagnostics, import and review requests to the matching specialist.
+description: Implement or resume a Swift or SwiftUI change in an existing iOS project, from a Figma link, a local .figcraft file (FigCraft), or requirements alone. Use for features, bug fixes, text-defined UI and full design flows, including UI-first delivery and later integration. Direct standalone setup, diagnostics, import and review requests to the matching specialist.
 ---
 
 # iOS Change
@@ -11,9 +11,9 @@ Use the user's language. Resolve `<skill-root>` to the real `ios-change` directo
 
 1. Identify the requested outcome and any change ID. Respect a narrower direct request. For setup only use `prepare-ios-project`, for slow tests or explicit test-regime installation use `prepare-ios-tests`. For a spec, import, layout, comparison, adaptivity review or authorized physical session alone use the corresponding specialist. Stop at that result. Review and diagnosis leave project files unchanged unless repairs are explicitly requested.
 2. For combined setup and development, complete the requested setup once. Carry forward the confirmed project instructions, profile, active requirements, command sources and verification results. Recheck them in the task checkout. Never auto-install a runner, change CI or initialize a repository for a feature. If a separately selected skill is absent, report exactly which part needs it and continue independent work.
-3. Match existing active changes and pipeline manifests by scope, ID, checkout and base. Read the existing record before starting a new one. Resolve ambiguous matches with the user. A request to continue a design task can omit its URL. A ticket mentioning Figma as background alone does not require design work.
-4. For a requested Figma implementation or an existing Figma pipeline, follow the [Figma route](references/figma.md) including its local check, serial design access, stage gates, `ui-first` pause and resume. Return after that route. If access is missing, leave dependent work blocked. Switching criteria to a text-only implementation requires user agreement.
-5. Otherwise follow the project route below. A text task needs no Figma credentials, design pin, UI Plan or pipeline manifest.
+3. Match existing active changes and pipeline manifests by scope, ID, checkout and base. Read the existing record before starting a new one. Resolve ambiguous matches with the user. A request to continue a design task can omit its URL or local file path when the recorded source is available. A ticket mentioning a design tool as background alone does not require design work.
+4. For implementation from a Figma URL or selection, a saved FigCraft (`.figcraft`) file, or an existing staged design task, follow the [design route](references/design.md) including its local check, serial design access, stage gates, `ui-first` pause and resume. Return after that route. If access is missing, leave dependent work blocked. Switching criteria to a text-only implementation requires user agreement.
+5. Otherwise follow the project route below. A text task needs no provider credentials, design pin, UI Plan or pipeline manifest.
 
 ## Project route
 

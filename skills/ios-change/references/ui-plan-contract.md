@@ -1,16 +1,35 @@
-# UI Plan contract (schema 1)
+# UI Plan contract (schema 2)
 
 Read this only while creating, repairing, or validating `docs/<FEATURE>_UI_PLAN.json`.
-Start from `../templates/UI_PLAN.template.json`; do not invent extra behavior from static Figma layers.
+Start from `../templates/UI_PLAN.template.json`; do not invent extra behavior from static layers.
+
+## Source and compatibility
+
+New tasks use a schema 18 manifest and UI Plan 2. Put the selected [provider](../../_ios-full-cycle-shared/references/design-source.md)
+in `design_pin.provider`. Store a portable `document_id`, a string `parent_node_id` and a `version`.
+The tracked header has exactly this shape.
+
+```text
+> Design pin: provider=<PROVIDER> document=<DOCUMENT_ID> node=<NODE> version=<REVISION> checked_at=<TS>
+```
+
+| Provider | Document ID | Node IDs for root, states and assets | Revision |
+|---|---|---|---|
+| `figma` | file or branch key | `123:456` or `123-456` | pinned version or hash |
+| `figcraft` | stable document alias | positive decimal strings such as `42` | lowercase SHA-256 of the complete saved file |
+
+Keep existing manifest 17 and UI Plan 1 pairs unchanged. They retain `Figma pin: fileKey=…`,
+`figma_pin.file_key`, `figma_nodes`, `figma` and `figma-prototype` as their original fields and source values. The validator accepts both pairs, rejects mixed versions
+and verifies the digest of the actual saved bytes. Do not rewrite valid evidence on resume.
 
 ## Required structure
 
-- Non-empty arrays: `screens`, each screen's `figma_nodes`, `layout`, `states`, and `sources`.
+- Non-empty arrays: `screens`, each screen's `design_nodes`, `layout`, `states`, and `sources`.
 - Arrays that may be empty: `tokens`, `copy`, `assets`, `interactions`, and `unknowns`.
-- Identifiers use lowercase `[a-z0-9][a-z0-9._-]*`. Figma node IDs use `123:456` (a hyphen separator is also accepted).
+- Identifiers use lowercase `[a-z0-9][a-z0-9._-]*`. Document IDs use letters, numbers, period, underscore and hyphen, starting with a letter or number.
 - `layout` has exactly one `parent: null`; every other parent names a layout item; the hierarchy is acyclic.
-- Each `figma_nodes[].state` names a declared state. A state with `source: figma` must be backed by at least one Figma node mapping.
-- A `sources[]` item with `kind: figma` uses a node ID declared by that screen, not raw Figma JSON.
+- Each `design_nodes[].state` names a declared state. A state with `source: design` must be backed by at least one design node mapping.
+- A `sources[]` item with `kind: design` uses a node ID declared by that screen, not raw provider JSON.
 
 ## Allowed values
 
@@ -20,11 +39,11 @@ Start from `../templates/UI_PLAN.template.json`; do not invent extra behavior fr
 | `component.kind` | `system`, `project`, `new` | `project` requires `source_ref.path` and `source_ref.symbol`; both are checked with `--project-root`. |
 | `tokens[].kind` | `system`, `project` | `project` requires a checked `source_ref`. |
 | copy/asset/state `status` | `resolved`, `tbd` | Copy and asset `tbd` block stage 3; state `tbd` blocks production. |
-| state `source` | `figma`, `spec`, `user`, `project`, `tbd` | `figma` requires a matching node/state mapping; `resolved` cannot use `source: tbd`. |
-| interaction `source` | `spec`, `user`, `figma-prototype`, `tbd` | Plain `figma` is invalid because static layers are not behavior evidence. |
+| state `source` | `design`, `spec`, `user`, `project`, `tbd` | `design` requires a matching node/state mapping; `resolved` cannot use `source: tbd`. |
+| interaction `source` | `spec`, `user`, `design-prototype`, `tbd` | Plain `design` is invalid because static layers are not behavior evidence. |
 | interaction `status` | `resolved`, `tbd`, `waived` | Merge-blocking `tbd` fails production; `resolved` cannot use `source: tbd`. |
 | unknown `status` | `open`, `tbd`, `resolved`, `waived` | Merge-blocking `open`/`tbd` fails production. |
-| source `kind` | `figma`, `project-doc`, `code`, `spec`, `user` | `ref` must identify the exact evidence. |
+| source `kind` | `design`, `project-doc`, `code`, `spec`, `user` | `ref` must identify the exact evidence. |
 
 Any `waived` interaction or unknown requires:
 
@@ -46,18 +65,18 @@ Any `waived` interaction or unknown requires:
 Do not use an undeclared free-form target such as `success`.
 
 For a [single-flow pager](../../_ios-full-cycle-shared/references/layout-adaptivity-contract.md#single-flow-pagers),
-declare one screen with ordered page states and map each Figma frame to its state. Describe shared
+declare one screen with ordered page states and map each frame to its state. Describe shared
 and changing regions in `layout`; page interactions target state IDs on that screen. Record the
 chosen inputs/animation in the spec, include its section in `sources` with `kind: spec`, and use
 `source: spec` for policy-derived interactions. Static frames remain visual evidence, not proof
-that the user or Figma prototype specified those interactions. No new schema fields are needed.
+that the user or the design prototype specified those interactions. No new schema fields are needed.
 
 ## Manifest and project checks
 
 Run with both `--manifest` and `--project-root` in the real pipeline. The declared
 `project_contract.manifest` must resolve inside the project root to the passed
 manifest. Both manifest sections are required, even when their tables are empty.
-For a schema 17 manifest, the header must include one Figma pin and one original Git base. Match the feature slug against the manifest filename and check file key, normalized node ID, version and checked base against the plan. When the project has a native change, pass `--change-id "<ID or path>"` from its active requirements. This checks the separate `Change` value in `Requirements sources`. A project ID can differ from the feature slug. Older records without headers can be inspected during migration. Reconcile before reuse. Never infer live design freshness from two matching local files.
+Require one matching design pin and one original Git base. Match the feature slug against the manifest filename and check provider, document, normalized node ID, revision and checked base against the plan. When the project has a native change, pass `--change-id "<ID or path>"` from its active requirements. This checks the separate `Change` value in `Requirements sources`. A project ID can differ from the feature slug. Older records without headers can be inspected during migration. Reconcile before reuse. Never infer live design freshness from two matching local files.
 
 Copy IDs are read
 from `## Feature copy inventory`; asset IDs are read from `## Sub-checklist: assets
@@ -72,7 +91,7 @@ View must exist as well.
 
 ## Phase semantics and evidence
 
-- `--phase ui`: unresolved domain behavior may remain as explicit `tbd`/`open`; structural, copy, asset, Figma, and project mappings must validate.
+- `--phase ui`: unresolved domain behavior may remain as explicit `tbd`/`open`; structural, copy, asset, design, and project mappings must validate.
 - `--phase production`: every merge-blocking interaction/unknown is `resolved` or has an evidenced `waived` status; the implemented target View is present.
 - `--allow-placeholders`: accepted only for the bundled template path, never for a copied template or feature gate.
 
@@ -83,6 +102,11 @@ python3 <skill-root>/scripts/ui_plan.py validate \
   --project-root . \
   --phase ui
 ```
+
+For FigCraft append `--design-file "$file"` to **every** validation command above, including
+`--check-recorded`, except the bundled template self-check. This verifies the local SHA-256
+and root membership for every mapped node and asset. Store the path only in ignored runtime
+state. For Figma omit that flag and verify freshness through Figma MCP.
 
 Success prints `schema` and the exact file `sha256`; copy those values into the
 manifest's `UI Plan` header and `UI Plan evidence` row. Include the project-relative path, actual timestamp, phase and `status=valid`. Keep the header as the current record.

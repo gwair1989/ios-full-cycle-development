@@ -1,8 +1,9 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "feature": "<FEATURE>",
-  "figma_pin": {
-    "file_key": "<FILE_KEY>",
+  "design_pin": {
+    "provider": "<PROVIDER>",
+    "document_id": "<DOCUMENT_ID>",
     "parent_node_id": "<PARENT_NODE_ID>",
     "version": "<VERSION_OR_HASH>"
   },
@@ -14,7 +15,7 @@
     {
       "id": "<SCREEN_ID>",
       "name": "<SCREEN_NAME>",
-      "figma_nodes": [
+      "design_nodes": [
         {
           "node_id": "<NODE_ID>",
           "state": "default"
@@ -67,7 +68,7 @@
       "states": [
         {
           "id": "default",
-          "source": "figma",
+          "source": "design",
           "status": "resolved"
         }
       ],
@@ -84,7 +85,7 @@
       ],
       "sources": [
         {
-          "kind": "figma",
+          "kind": "design",
           "ref": "<NODE_ID>"
         },
         {

@@ -7,7 +7,7 @@ Read COL-01…COL-10 in the [Colors contract](../../../_ios-full-cycle-shared/re
 
 ## Role binding
 
-Recheck the live Figma pin through `design-source-read` before review. If the pin changed, reconcile affected mappings and reopen dependent checks. Use `code-review` and fix the findings.
+Recheck the live design pin through `design-source-read` before review. If the pin changed, reconcile affected mappings and reopen dependent checks. Use `code-review` and fix the findings.
 
 - Repeat the applicable stage 3 layout and color checks against the feature base under [COL-10](../../../_ios-full-cycle-shared/references/colors-contract.md#col-10--the-gate-is-a-real-detection-run). Review new waivers individually.
 - After fixes, [trace affected results](../rechecking-results.md) through shared consumers. Repeat applicable stages 5/6 for visual changes, the Strings gate for affected copy and stage 7 checks for changed behavior or navigation. Reuse current evidence for unrelated cases.

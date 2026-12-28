@@ -21,17 +21,17 @@ Record the workflow, change ID if applicable, actionable requirements references
 
 `feature-spec` (pinned `figma-feature-spec`) over the `design-source-read` binding, per the acquisition contract:
 
-- Load the `design-to-code-workflow` binding before the first context call.
+- Load the selected provider’s `design-to-code-workflow` binding before the first context call when applicable.
 - For a user-confirmed single screen pass `scope=screen` and its exact node to `figma-feature-spec`. Keep the parent flow default otherwise.
 - For a project workflow or existing spec, request a **handoff only** from the spec skill. Merge its findings into the selected native artifacts using their required structure. Keep technical details such as the architecture note, screen map and asset inventory in the project's design artifacts or existing pipeline records. For the Markdown fallback, pass the resolved output path and include confirmed acceptance scenarios in the same document.
 - Preserve accepted behavior. Record proposed changes and observable acceptance scenarios in the active spec. In `ui-first`, keep unknown behavior deferred and follow the project's draft rules. Never invent answers to satisfy a validator.
-- One metadata map for the parent/large frame → scoped `get_design_context` as the primary read for the selected children.
+- One metadata map for the parent/large frame → scoped provider context as the primary read for the selected children.
 - Reconcile any provisional [app appearance](../../../_ios-full-cycle-shared/references/project-ui-conventions.md#app-appearance) with confirmed new-app variants before mapping colors and assets. Record the mode and evidence in Colors. Keep the project policy current when in scope. Preserve an existing app's modes even when the feature has only one mock.
-- Separate screenshot / variable defs / Code Connect only for evidence gaps.
+- Collect missing reference images, variables and component links with the selected provider.
 - For screens with editable text, carry the spec's
   [keyboard dismissal](../../../swiftui-adaptive-layout/references/layout-rules.md#keyboard-dismissal)
   decision into the UI Plan with spec provenance. Include any needed dismissal label in the copy inventory.
-- Reconcile copy from Figma against the resolved Strings contract; build one deduplicated feature copy inventory and run one batched lookup.
+- Reconcile copy from the design against the resolved Strings contract; build one deduplicated feature copy inventory and run one batched lookup.
 - Fill the compact UI Plan from the spec and the project contract. Describe layout as containers and relations, never as artboard coordinates — absolute positions from design context do not enter the plan as a layout technique.
 - For established pushes from a tab root, carry the spec's
   [tab bar visibility](../../../swiftui-adaptive-layout/references/layout-rules.md#tab-bar-visibility-on-push-and-pop)
@@ -48,7 +48,7 @@ Record the workflow, change ID if applicable, actionable requirements references
 For each new or changed screen, including changes to behavior alone, check the active requirements, project guidance and existing behavior even if the only mockup shows success. Follow the project's state review when available.
 
 - Consider initial, loading, success, empty, error, offline and partial content, plus retry, refresh, cancel and back. Include feature-specific cases. Record only applicable cases and group exclusions with a short reason. A static About screen needs no network states.
-- Map visual states to UI Plan `states` and actions to `interactions`. Keep existing IDs. Cite the actual source for each. A documented empty state without a frame can use `source: spec`. Never fabricate a Figma node or infer a product decision from a static image.
+- Map visual states to UI Plan `states` and actions to `interactions`. Keep existing IDs. Cite the actual source for each. A documented empty state without a frame can use `source: spec`. Never fabricate a design node or infer a product decision from a static image.
 - Resolve missing behavior with the user before implementing it. In `ui-first` retain unresolved product decisions as `deferred-to-spec` and use the plan's supported unknown or TBD fields. Keep UI blockers separate.
 - Use the project's existing verification record for expected outcomes and later results. Link it from **Screen state checks** in the manifest. When no project record exists, use that section directly. Keep required product decisions in the active requirements.
 
@@ -60,8 +60,8 @@ For each new or changed screen, including changes to behavior alone, check the a
 
 ## Gate
 
-- Capability ledger and Figma access probe recorded.
-- Figma capability / source quality / provenance recorded.
+- Capability ledger and design access probe recorded.
+- Design capability / source quality / provenance recorded.
 - Reopen the recorded requirements and confirm the correct change, affected sections and acceptance scenarios. Run applicable project checks for this phase and record evidence. If no validator exists, verify links and coverage directly. The UI Plan must be on disk.
 - Architecture note matches the documented or user-confirmed contract.
 - `ui_plan.py --phase ui` passes.

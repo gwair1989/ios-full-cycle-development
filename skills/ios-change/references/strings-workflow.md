@@ -14,7 +14,7 @@ The goal is to follow the specific project's mechanism without loading whole `*.
 
 ## 1. Resolve the Strings contract first
 
-Before reading Figma and before the inventory, find the Strings rules in the order given by [`project-ui-conventions.md`](../../_ios-full-cycle-shared/references/project-ui-conventions.md): `AGENTS.md`/`CLAUDE.md`, `README*`, `CONTRIBUTING*`, `docs/**`, documentation of the owning target/module/package. Terms to search for: `String Catalog`, `xcstrings`, `Localizable.strings`, `stringsdict`, `localization`, `table`, `bundle`, `LocalizedStringResource`, `String(localized:)`, `NSLocalizedString`, `SWIFT_EMIT_LOC_STRINGS`, `STRING_CATALOG_GENERATE_SYMBOLS`, `generated symbols`, `source language`, `translation`.
+Before reading the design and before the inventory, find the Strings rules in the order given by [`project-ui-conventions.md`](../../_ios-full-cycle-shared/references/project-ui-conventions.md): `AGENTS.md`/`CLAUDE.md`, `README*`, `CONTRIBUTING*`, `docs/**`, documentation of the owning target/module/package. Terms to search for: `String Catalog`, `xcstrings`, `Localizable.strings`, `stringsdict`, `localization`, `table`, `bundle`, `LocalizedStringResource`, `String(localized:)`, `NSLocalizedString`, `SWIFT_EMIT_LOC_STRINGS`, `STRING_CATALOG_GENERATE_SYMBOLS`, `generated symbols`, `source language`, `translation`.
 
 Record a compact contract in the manifest:
 
@@ -56,7 +56,7 @@ At stage 1, collect the copy of every screen and state once. One table row = one
 - the existing key/symbol found, or the status `new`;
 - status `reuse / new / TBD / implemented / verified`.
 
-Deduplicate only identical meaning with identical translator context. The same text with a different meaning may need different keys; different Figma occurrences of the same meaning must reuse one entry. Record a typo or copy discrepancy once, never once per screen.
+Deduplicate only identical meaning with identical translator context. The same text with a different meaning may need different keys; different design occurrences of the same meaning must reuse one entry. Record a typo or copy discrepancy once, never once per screen.
 
 ## 4. One batched lookup
 

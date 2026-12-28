@@ -1,16 +1,16 @@
 ---
 name: figma-design-compare
-description: 'Use when comparing implemented SwiftUI screens or native app screenshots against a Figma frame, reporting visual differences, or verifying requested visual fixes. Works standalone or as stage 5 of figma-full-cycle. Triggers: "compare the screen with Figma", "compare the implementation with the mockup", "check design fidelity". Not for implementing a new flow or checking adaptivity without a design reference.'
+description: Compare implemented SwiftUI screens or native captures against a pinned Figma frame or a local FigCraft (.figcraft) file. Use independently or for stage 5 of ios-change. Report visual differences and verify authorized fixes.
 ---
 
-# Figma Design Compare
+# Compare a design with native screens
 
-Compare an existing implementation with a pinned Figma design. Owns the comparison workflow
+Compare an existing implementation with a pinned design. Owns the comparison workflow
 and completion criteria used independently and by `ios-change` or `figma-full-cycle` at stage 5.
 
 ## Inputs and setup
 
-- Required: Figma URL with relevant node, and runnable screens or supplied native app captures.
+- Required: Figma frame URL or a local FigCraft file and frame ID, and runnable screens or supplied native app captures.
 - Supply/discover project root, screen/state mapping, capture devices and build details.
 - Optional: output path, approved deviations, permission to fix findings, pipeline context.
 - Default report: `docs/<RUN>_DESIGN_COMPARE.md`.
@@ -19,11 +19,11 @@ Read [validation-context.md](../_ios-full-cycle-shared/references/validation-con
 it defines modes, project audit, discovery, physical checks, fix scope and reports.
 `<shared-root>` is the sibling `_ios-full-cycle-shared`. Standalone use needs no manifest/UI Plan.
 
-Before Figma reads, load the shared
-[acquisition contract](../_ios-full-cycle-shared/references/figma-mcp-acquisition.md).
-Use the authenticated read capability available. Standalone use needs no separate
-`FIGMA_ACCESS_TOKEN` when authenticated MCP reads supply required evidence; pipeline-specific
-credential checks belong to the caller. Missing design access blocks comparison.
+Follow the [design source contract](../_ios-full-cycle-shared/references/design-source.md)
+and recheck the selected source. For FigCraft verify the saved revision and obtain the full
+frame export with the correct fonts. For standalone Figma comparisons, authenticated MCP
+reads suffice when they supply the required evidence. The pipeline's separate Figma token
+check applies only to Figma. Missing evidence blocks the affected comparison.
 
 Load the bundled [SwiftUI Adaptive Layout skill](../swiftui-adaptive-layout/SKILL.md) by its
 exact registered name in review mode. Apply LAY-07 and comparison rules from its canonical
@@ -32,7 +32,7 @@ COL-06/07 in the [Colors contract](../_ios-full-cycle-shared/references/colors-c
 
 ## Workflow
 
-1. Establish the Figma pin (file, node, version/hash) in the report or verify the caller's pin
+1. Establish the design pin (provider, document, node, revision) in the report or verify the caller's pin
    before reusing evidence. Changed design invalidates dependent comparisons and is reported.
    Apply shared acquisition/cache rules; keep raw responses out of the report.
 2. Identify selected screens/states. Obtain the full screen/frame screenshot with its parent
@@ -68,7 +68,7 @@ COL-06/07 in the [Colors contract](../_ios-full-cycle-shared/references/colors-c
    intended equal-edge relations on the non-reference size with the shared tolerance. Explain
    contract-required deviations. For authorized fixes, fix causes, recapture and recompare.
    Pipeline calls return affected assets/screens for the orchestrator's stage 2/3 loop-backs.
-7. Write the shared report. Pair rows also identify the Figma screen node/version and contain a
+7. Write the shared report. Pair rows also identify the provider, screen node and revision and contain a
    nonempty **Looked at by eye** field naming reviewed pairs and method. Return report path,
    result, unresolved findings and coverage gaps.
 

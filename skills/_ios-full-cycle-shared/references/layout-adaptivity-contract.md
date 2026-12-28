@@ -22,7 +22,7 @@ these decisions in their report. The layout skill itself needs neither a manifes
 Apply Single-flow pagers (`swiftui-adaptive-layout/references/layout-rules.md#single-flow-pagers`).
 Populate the spec/UI Plan with page order, shared/changing regions, inputs and animation before
 implementation. Mark policy-derived interactions `source: spec`, with the spec section in
-`sources`; use `user` or `figma-prototype` only when those actually supply the behavior.
+`sources`; use `user` or `design-prototype` (`figma-prototype` in UI Plan 1) only when those actually supply the behavior.
 
 ## Stage integration
 

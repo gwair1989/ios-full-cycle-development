@@ -103,6 +103,27 @@ class InstallTests(unittest.TestCase):
                 self.assertTrue((target / name / "SKILL.md").is_file())
                 self.assert_local_links(target)
 
+    def test_design_commands_include_the_shared_providers_after_relocation(self):
+        for name in ("ios-change", "figma-feature-spec", "import-figma-assets", "figma-design-compare"):
+            with self.subTest(name=name):
+                result = self.run_install("--copy", "--skill", name)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                moved = self.target.rename(self.target.parent / ("installed " + name))
+                for relative in ("references/design-source.md", "references/figcraft.md",
+                                 "references/figma-mcp-acquisition.md", "scripts/design_sources.py"):
+                    self.assertTrue((moved / SHARED / relative).is_file(), relative)
+                reader = moved / SHARED / "scripts/figcraft.py"
+                result = subprocess.run([sys.executable, str(reader), "inspect", "--help"],
+                                        cwd=moved, text=True, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                if name == "ios-change":
+                    result = subprocess.run([
+                        sys.executable, "ios-change/scripts/ui_plan.py", "validate", "--allow-placeholders",
+                        "--plan", "ios-change/templates/UI_PLAN.template.json",
+                    ], cwd=moved, text=True, capture_output=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("schema=2", result.stdout)
+
     def test_copied_standalone_validators_run_shared_cli_without_full_cycle(self):
         for name in ("figma-design-compare", "swiftui-adaptivity-check"):
             with self.subTest(name=name):

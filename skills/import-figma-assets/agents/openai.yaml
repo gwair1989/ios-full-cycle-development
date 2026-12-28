@@ -1,4 +1,4 @@
 interface:
-  display_name: "Figma → Xcode Assets"
-  short_description: "Import Figma assets into Xcode catalogs"
-  default_prompt: "Use $import-figma-assets to import selected Figma assets into this Xcode project."
+  display_name: "Design Assets for Xcode"
+  short_description: "Import Figma or FigCraft artwork into Xcode catalogs"
+  default_prompt: "Use $import-figma-assets to import selected Figma or FigCraft artwork into this Xcode project."

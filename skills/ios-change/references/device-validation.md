@@ -1,6 +1,6 @@
 # Physical-device validation through Device Hub
 
-Read only when the user or project requirements call for physical iPhone checks in stages 5–7. Simulator-only work does not activate this path. The bundled `device-usage` is also an independent entry point: it needs neither Figma nor a pipeline manifest when invoked by itself.
+Read only when the user or project requirements call for physical iPhone checks in stages 5–7. Simulator-only work does not activate this path. The bundled `device-usage` is also an independent entry point: it needs neither design input nor a pipeline manifest when invoked by itself.
 
 Read the saved project mode separately from visual regression. In `simulator-only`, record hardware gaps without phone access. In `on-demand`, identify requested or hardware-dependent cases. In `required`, keep the agreed physical routes open until verified. Honor an explicit run override and report unmet project requirements.
 
@@ -16,7 +16,7 @@ Confirm the authorized phone, build, routes and data scope. Reuse existing permi
 ## Execute and record
 
 - Use fresh observation → one action → verify → checkpoint. Runtime routes in stage 7 cover the agreed success, error, cancel and back paths and relevant states. Follow the skill's bounded input recovery if Device Hub stops accepting input.
-- For stage 5/6 design comparison, prefer native full-resolution device screenshots. Record capture source and image dimensions. A screenshot of the Mac's Device Hub window is control evidence, not an app render for `design_geometry.py`; do not compare window chrome against a Figma screen or reuse native-image coordinates for CUA actions.
+- For stage 5/6 design comparison, prefer native full-resolution device screenshots. Record capture source and image dimensions. A screenshot of the Mac's Device Hub window is control evidence, not an app render for `design_geometry.py`; do not compare window chrome against a reference frame or reuse native-image coordinates for CUA actions.
 - Capture → inspect the saved bytes → annotate. Only reviewed captures support screen/route coverage. Keep raw screenshots, recorder manifests and logs under `docs/.cache/<FEATURE>/device/`; the optional Node helper owns its screenshot manifest, while the main thread remains the only writer of the pipeline manifest.
 - Add compact evidence to the pipeline's Physical device checks section: route, target alias/app build/channel, expected and actual result, `passed / failed / blocked / not-run`, coverage and local artifact path. Keep full identifiers and private data out of tracked prose. A blocked or partial route cannot close a required device check.
 - After an implementation change, mark affected device results `stale` and rerun them. Stop collectors started for this run and report remaining sessions and data changes when finished. Report unavailable device coverage explicitly; it cannot be replaced by a successful simulator test.

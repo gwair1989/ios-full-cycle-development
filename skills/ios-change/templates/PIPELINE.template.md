@@ -1,15 +1,15 @@
 # <FEATURE> — Pipeline manifest
 
-> Pipeline progress and verification evidence. Only the main thread running the `ios-change` Figma route writes here.
-> pipeline_schema_version: 17
+> Pipeline progress and verification evidence. Only the main thread running the `ios-change` design route writes here.
+> pipeline_schema_version: 18
 > run_id: <RUN_ID> <!-- date+slug; new on a fresh start, preserved across resume -->
-> Figma: <FIGMA_URL>
-> Figma pin: fileKey=<KEY> node=<NODE> version=<VERSION_OR_HASH> checked_at=<TS>
+> Design: <PUBLIC_REFERENCE_OR_PORTABLE_DOCUMENT_ID>
+> Design pin: provider=<PROVIDER> document=<DOCUMENT_ID> node=<NODE> version=<VERSION_OR_HASH> checked_at=<TS>
 > Base: <BASE_BRANCH> @ <BASE_SHA>
 > Git workspace: git_workspace_mode=<auto|current|branch|worktree> override=<none|auto|current|branch|worktree> source=<user|project|default> effective=<current|branch|worktree>
 > Local commits: git_commit_mode=<manual|confirm|per-stage> effective=<manual|confirm|per-stage> source=<user|project|default>
 > Branch: <ACTUAL_BRANCH>
-> UI Plan: docs/<FEATURE>_UI_PLAN.json schema=1 sha256=<SHA256> validated_at=<TS> phase=<ui|production> status=<todo|valid|stale>
+> UI Plan: docs/<FEATURE>_UI_PLAN.json schema=2 sha256=<SHA256> validated_at=<TS> phase=<ui|production> status=<todo|valid|stale>
 > Mode: <full | ui-first (stop before logic, waiting for requirements)>
 > Readiness: <production-ready | prototype/UI-only (user's choice) | TBD>
 > Shared resources: <shared-root> = installed sibling _ios-full-cycle-shared (not a skill)
@@ -37,7 +37,7 @@
 | `layout-color-guard` | `<project guard / shared ui_guard.py>` | `script / <project / repo-internal>` | | `todo` | 3, 8 |
 | `manifest-read` | `scripts/manifest.py` | `script / repo-internal` | pinned | `ready` | resume, 1–8 |
 | `screenshot-geometry` | `<shared-root>/scripts/design_geometry.py` | `script / repo-internal` | pinned (needs `sips`) | `todo` | 5, 6 |
-| `design-source-read` | | `mcp-tool / vendor-official` | | `todo` | 1, 2, 3, 5, 8 |
+| `design-source-read` | <selected reader> | <script / CLI / MCP and origin> | <provider check> | `todo` | 1, 2, 3, 5, 8 |
 | `design-to-code-workflow` | | `<skill / mcp-resource> / <vendor-official / third-party>` | | `todo` | 1, 3 |
 | `platform-design-translator` | | | | `todo` | 3 |
 | `platform-ui-idiom` | | | | `todo` | 3, 4 |
@@ -59,18 +59,18 @@ providers, actual probes and fallback coverage; do not mark them `ready` from ve
 a running service alone. Preview provenance belongs in the visual report and local artifacts;
 build success does not prove preview/input capability.
 
-### Figma access probe
+### Design access probe
 
 | Probe | Result | Evidence | Status |
 |-------|--------|----------|--------|
-| Transport | `<remote / desktop>` | | `<ready / blocked>` |
-| Identity / auth | `<account or scope, never a token value>` | `whoami at <TS>` | `<ready / blocked>` |
-| Node reachability | `<fileKey/node reads / permission / not-found / wrong-transport>` | `get_metadata(parent) at <TS>` | `<ready / blocked>` |
+| Transport | `<provider and transport>` | | `<ready / blocked>` |
+| Identity / auth | `<account or local document alias>` | `<provider check at TS>` | `<ready / blocked>` |
+| Node reachability | `<document/node reads / permission / not-found / wrong-transport>` | `parent map at <TS>` | `<ready / blocked>` |
 | Read capability set | `<container map, design context, screenshot, variable defs>` | | `<ready / degraded>` |
 | Optional capabilities | `<code-connect / motion / absent>` | | `<ready / degraded>` |
-| Asset path | `<exact-bytes download / temporary URL + HTTP client>` | | `<ready / degraded / blocked>` |
+| Asset path | `<exact download or scoped native export>` | | `<ready / degraded / blocked>` |
 | Write mode | `disabled` | | `ready` |
-| Stage 5 credential | `<FIGMA_ACCESS_TOKEN present / absent>` | presence only | `<ready / stage-5 blocker>` |
+| Stage 5 credential | `<Figma token present / absent / not applicable>` | presence only | `<ready / stage-5 blocker / not applicable>` |
 | Call budget / rate limit | Main thread only, one outstanding call | `<reported budget or unknown, paused operation/node and retry time if limited>` | `<ready / degraded / blocked>` |
 
 ## Project architecture contract (preflight)
@@ -89,7 +89,7 @@ Only `resolved-from-docs` or `resolved-from-user` permits architecture-dependent
 
 ## Project UI convention contract (preflight)
 
-> The read-only audit ran before Figma and workspace changes. It moves here right after the manifest is created.
+> The read-only audit ran before design reads and workspace changes. It moves here right after the manifest is created.
 > Checked: base=<BASE_SHA> checked_at=<TS>. On resume, re-check the sources that changed.
 >
 > In the Project sources cell, wrap each path and digest in backticks. Separate multiple sources with commas. Use `path#section @ <digest>` — the digest is the first 12 hex characters
@@ -109,17 +109,17 @@ Only `resolved-from-docs` or `resolved-from-user` permits architecture-dependent
 
 Statuses: `matched / project-specific / skill-fallback / inferred-from-code / conflict / not-applicable`. Stages 1–8 do not start while a row is `todo` or while an open `conflict` affects the stage. For Layout, documentation outranks precedent in existing screens: a pattern documentation marks legacy is not repeatable, and `inferred-from-code` applies only when there is no layout documentation at all. For Accessibility, record `skill-fallback` if no explicit choice exists. Document partial overrides per feature. Code alone never enables adaptations. Two project documents stating different rules for the same area is a `conflict` to ask about, never a preference to exercise.
 
-## Figma MCP acquisition (preflight + stage 1)
+## Design acquisition (preflight + stage 1)
 
-> Fill per `<shared-root>/references/figma-mcp-acquisition.md`. The list of tools actually available outranks the static catalog; never copy raw MCP payloads or temporary asset URLs here.
+> Fill per `<shared-root>/references/design-source.md`. The list of tools actually available outranks the static catalog; never copy raw MCP payloads or temporary asset URLs here.
 
 | Transport / input | Read capabilities | Optional capabilities | Target | Write mode | Pin / normalized cache evidence | Status |
 |-------------------|-------------------|-----------------------|--------|------------|---------------------------------|--------|
-| `<remote URL+node / desktop selection→pinned node>` | `<metadata, screenshot, design-context, variable-defs, download-assets>` | `<code-connect / motion / unavailable>` | `language=swift; framework=<EXACT_MAPPING_LABEL / iOS-SwiftUI>` | `disabled` | `<fileKey/node/version + local artifact or none>` | `<ready / degraded / blocked>` |
+| `<URL+node / selection / local file+node>` | `<parent map, scoped context, frame renders, variables, exact exports>` | `<code-connect / motion / unavailable>` | `language=swift; framework=<EXACT_MAPPING_LABEL / iOS-SwiftUI>` | `disabled` | `<provider/document/node/version + local artifact or none>` | `<ready / degraded / blocked>` |
 
-`degraded` is acceptable when an optional capability is missing and a fallback has been chosen and confirmed. Any Figma mutation requires a separate user request and never joins the normal stage flow.
+`degraded` is acceptable when an optional capability is missing and a fallback has been chosen and confirmed. Any design mutation requires a separate user request and never joins the normal stage flow.
 
-### Figma source quality
+### Design source quality
 
 | Criterion | Evidence | Status | Impact / fallback |
 |-----------|----------|--------|-------------------|
@@ -136,7 +136,7 @@ Statuses: `matched / project-specific / skill-fallback / inferred-from-code / co
 
 > One row per component or token in use. The UI Plan holds the resulting target; this table holds the mapping's origin and verification.
 
-| Figma node / variable | Kind | Mapping source | Project target (path + symbol) | Label / mapping version | Validation evidence | Status |
+| Design node / variable | Kind | Mapping source | Project target (path + symbol) | Label / mapping version | Validation evidence | Status |
 |-----------------------|------|----------------|--------------------------------|-------------------------|---------------------|--------|
 | | `<component / token>` | `<code-connect / project-audit / new / tbd>` | | | | `<verified / unmapped / stale / blocked>` |
 
@@ -205,7 +205,7 @@ Leave the subject blank until a matching commit exists. Record its actual subjec
 
 ## Gate evidence
 
-> Use the project's existing evidence by reference. Retain the original run and outcome. For each result identify the relevant screen, state, rule or route and its dependencies. Use the tested revision or stage reference, local input digest when needed, configuration and applicable Figma pin. Record the changed input when a result becomes stale. Keep raw artifacts and machine-specific details local.
+> Use the project's existing evidence by reference. Retain the original run and outcome. For each result identify the relevant screen, state, rule or route and its dependencies. Use the tested revision or stage reference, local input digest when needed, configuration and applicable design pin. Record the changed input when a result becomes stale. Keep raw artifacts and machine-specific details local.
 
 | Stage / check | Inputs and dependencies | Command / tool | Time | Result (exit/outcome) | Artifact or project record | Current status / reason |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -213,11 +213,11 @@ Leave the subject blank until a matching commit exists. Record its actual subjec
 
 ## UI Plan evidence
 
-> Update the UI Plan header and this row after every successful fresh `ui_plan.py validate`; copy `schema` and `sha256` from the `UI_PLAN_VALID` line. Any change to the Figma pin, the resolved project contract or the UI Plan itself makes this record `stale` until revalidation.
+> Update the UI Plan header and this row after every successful fresh `ui_plan.py validate`; copy `schema` and `sha256` from the `UI_PLAN_VALID` line. Any change to the design pin, the resolved project contract or the UI Plan itself makes this record `stale` until revalidation.
 
-| Artifact | Schema | Figma pin | SHA-256 | Validation command | Phase / result | validated_at |
+| Artifact | Schema | Design pin | SHA-256 | Validation command | Phase / result | validated_at |
 |----------|--------|-----------|---------|--------------------|----------------|--------------|
-| `docs/<FEATURE>_UI_PLAN.json` | `1` | `fileKey=<KEY> node=<NODE> version=<VERSION_OR_HASH>` | `<SHA256>` | `python3 <skill-root>/scripts/ui_plan.py validate --plan docs/<FEATURE>_UI_PLAN.json --manifest docs/<FEATURE>_PIPELINE.md --project-root . --phase <ui|production>` | `<ui|production> / valid` | `<TS>` |
+| `docs/<FEATURE>_UI_PLAN.json` | `2` | `provider=<PROVIDER> document=<DOCUMENT_ID> node=<NODE> version=<VERSION_OR_HASH>` | `<SHA256>` | `python3 <skill-root>/scripts/ui_plan.py validate --plan docs/<FEATURE>_UI_PLAN.json --manifest docs/<FEATURE>_PIPELINE.md --project-root . --phase <ui|production> <provider flags, redact local paths>` | `<ui|production> / valid` | `<TS>` |
 
 ## Sub-checklist: assets (stage 2)
 
@@ -227,7 +227,7 @@ Leave the subject blank until a matching commit exists. Record its actual subjec
 
 ## Sub-checklist: screens (stages 3 / 5)
 
-| Screen | View | Implementation (3) | Comparison (5) | Figma version at comparison |
+| Screen | View | Implementation (3) | Comparison (5) | Design version at comparison |
 |--------|------|--------------------|----------------|-----------------------------|
 | | | `todo` | `todo` | |
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "iOS Change"
-  short_description: "Implement or resume an iOS change with or without Figma"
-  default_prompt: "Use $ios-change to implement this change in the current iOS project and verify the acceptance scenarios."
+  short_description: "Build or resume iOS changes from Figma, FigCraft or text"
+  default_prompt: "Use $ios-change to implement this iOS change from the supplied design or requirements and verify the acceptance scenarios."

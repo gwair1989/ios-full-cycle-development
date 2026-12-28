@@ -1,6 +1,6 @@
 ---
 name: swiftui-adaptivity-check
-description: 'Use when checking existing SwiftUI screens across device sizes, safe areas, appearances, text sizes, locales, orientations or keyboard states, or when screen content is wrapped in a vertical ScrollView without ForEach, List or an equivalent list structure. Works without Figma, standalone or as stage 6 of figma-full-cycle. Triggers: "check adaptivity", "check the screen on a small iPhone", "check the layout across devices". Not for Figma visual fidelity or implementing business logic.'
+description: 'Use when checking existing SwiftUI screens across device sizes, safe areas, appearances, text sizes, locales, orientations or keyboard states, or when screen content is wrapped in a vertical ScrollView without ForEach, List or an equivalent list structure. Works without a design source, standalone or as stage 6 of figma-full-cycle. Triggers: "check adaptivity", "check the screen on a small iPhone", "check the layout across devices". Not for visual fidelity or implementing business logic.'
 ---
 
 # SwiftUI Adaptivity Check
@@ -17,8 +17,8 @@ workflow and completion criteria used independently and by `ios-change` or `figm
 
 Read [validation-context.md](../_ios-full-cycle-shared/references/validation-context.md) first:
 it defines modes, audit, discovery, physical checks, fix scope and reports. `<shared-root>` is the
-sibling `_ios-full-cycle-shared`. Standalone use needs no manifest, UI Plan, Figma URL,
-Figma credential or mock screenshot.
+sibling `_ios-full-cycle-shared`. Standalone use needs no manifest, UI Plan, design URL,
+provider credential or mock screenshot.
 
 Load the bundled [SwiftUI Adaptive Layout skill](../swiftui-adaptive-layout/SKILL.md) by its
 exact registered name in review mode. Apply LAY-11/12/13 from its canonical
@@ -70,8 +70,7 @@ Unknown support boundaries are a coverage question; one reference device cannot 
      ```
 
      Items are `{label, render, mock, ignore_top, ignore_bottom}`. Record actual markers/JSON.
-     Follow shared Figma acquisition only when fetching Figma evidence; local design captures
-     need no Figma call.
+     Follow the [design source contract](../_ios-full-cycle-shared/references/design-source.md) only when fetching new evidence.
    - **No matching design/mock, or no `sips`:** mark geometry `not-run` with its reason. Inspect **every
      row** against native bounds/project invariants. Do not fabricate a design from another render,
      stretch a reference-device capture into a mock, or emit a mechanical clean marker.

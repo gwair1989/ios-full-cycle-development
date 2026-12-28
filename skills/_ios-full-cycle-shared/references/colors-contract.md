@@ -68,9 +68,9 @@ Detection must enumerate every form. A guard that matches only two of them repor
 
 ### COL-06 — exact values come from design context
 
-Take the value from design context or Figma variables, never with an eyedropper on a screenshot: a screenshot carries blend, opacity and export color-space error.
+Take the value from design context or design variables, never with an eyedropper on a screenshot: a screenshot carries blend, opacity and export color-space error.
 
-When the exact Figma value conflicts with an existing semantic token, prefer the resolved project convention and record the expected visual difference for stage 5.
+When the exact design value conflicts with an existing semantic token, prefer the resolved project convention and record the expected visual difference for stage 5.
 
 ### COL-07 — never collapse appearance variants
 
