@@ -1,10 +1,10 @@
-# iOS Full Cycle Development
+# iOS Full Cycle Development · 0.2.2
 
 **English** · [Русский](README.ru.md)
 
 `ios-full-cycle-development` brings 11 skills to Codex and Claude Code for working on existing Swift and SwiftUI apps. Use `ios-change` to take a feature or bug fix from requirements through verification, or call any skill directly. Build screens from a Figma link, a saved FigCraft file or written requirements.
 
-[Download plugin 0.2.1 (ZIP)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.1/ios-full-cycle-development-0.2.1.zip) · [English guide (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.1/best-practices.html) · [Руководство на русском (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.1/best-practices.ru.html)
+[Latest published release (ZIP)](https://github.com/gwair1989/ios-full-cycle-development/releases/latest) · [English guide (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/latest/download/best-practices.html) · [Руководство на русском (HTML)](https://github.com/gwair1989/ios-full-cycle-development/releases/latest/download/best-practices.ru.html)
 
 Both guides work offline. Switch between English and Russian without losing your selected prompt, client, form entries or review checklist.
 

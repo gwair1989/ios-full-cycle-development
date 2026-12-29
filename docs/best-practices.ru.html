@@ -230,7 +230,7 @@ footer .row{flex-wrap:wrap}
 <main>
   <div class="hero">
     <div>
-      <div class="eyebrow" data-alt="Developer guide · v0.2.1">Руководство · v0.2.1</div>
+      <div class="eyebrow" data-alt="Developer guide · v0.2.2">Руководство · v0.2.2</div>
       <h1><span data-alt="From a task to">От задачи до</span> <br><span data-alt="tested code">проверенного кода</span></h1>
       <p data-alt="Build an iOS feature with Codex or Claude Code. Follow a search screen from Figma to a passing test, then adapt a prompt to your own project.">Как вести разработку iOS-приложения в Codex и Claude Code. Разберём один сценарий от макета до теста и подберём команды для вашей задачи.</p>
       <div class="actions"><a class="btn" href="#commands"><span data-alt="Build a prompt">Выбрать команду</span> <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a><a class="link" href="#install" data-alt="How to install">Как установить</a></div>
@@ -306,7 +306,7 @@ footer .row{flex-wrap:wrap}
   </section>
   <section id="install">
     <div class="eyebrow" data-alt="02 / Installation">02 / Установка</div><h2 data-alt="Get started">Первый запуск</h2>
-    <p class="lead"><span data-alt="Extract the">Распакуйте</span> <a href="https://github.com/gwair1989/ios-full-cycle-development/releases/download/v0.2.1/ios-full-cycle-development-0.2.1.zip" data-alt="v0.2.1 ZIP">ZIP версии 0.2.1</a> <span data-alt="to a directory you can keep. In a terminal, open the folder that contains">в постоянный каталог. В терминале перейдите в папку с</span> <code>plugin.json</code> <span data-alt="and run the commands for your client.">и выполните команды для своего клиента.</span></p>
+    <p class="lead"><span data-alt="Extract the">Распакуйте</span> <a href="https://github.com/gwair1989/ios-full-cycle-development/releases/latest" data-alt="ZIP from the latest release">ZIP последнего релиза</a> <span data-alt="to a directory you can keep. In a terminal, open the folder that contains">в постоянный каталог. В терминале перейдите в папку с</span> <code>plugin.json</code> <span data-alt="and run the commands for your client.">и выполните команды для своего клиента.</span></p>
     <div class="install-grid">
       <div class="snippet"><div class="toolbar"><strong>Codex</strong><button type="button" class="copy" data-copy="codex-install" aria-label="Скопировать установку для Codex" data-alt-aria-label="Copy the Codex installation commands" data-alt="Copy">Копировать</button></div>
         <pre id="codex-install" tabindex="0"><code>codex plugin marketplace add "$PWD"
@@ -428,7 +428,7 @@ claude plugin install ios-full-cycle-development@ios-full-cycle-development-loca
   </section>
   <section class="print-only" id="printRecipes"></section>
 </main>
-<footer><div class="row"><span>iOS Full Cycle Development · 0.2.1</span><div class="inline"><a href="https://github.com/gwair1989/ios-full-cycle-development/blob/v0.2.1/README.ru.md" data-alt-href="https://github.com/gwair1989/ios-full-cycle-development/blob/v0.2.1/README.md" data-alt="English README">README на русском</a><a href="https://github.com/gwair1989/ios-full-cycle-development/releases/tag/v0.2.1" data-alt="GitHub release">Релиз на GitHub</a><a href="#top" data-alt="Back to top ↑">Наверх ↑</a></div></div></footer>
+<footer><div class="row"><span>iOS Full Cycle Development · 0.2.2</span><div class="inline"><a href="https://github.com/gwair1989/ios-full-cycle-development/blob/main/README.ru.md" data-alt-href="https://github.com/gwair1989/ios-full-cycle-development/blob/main/README.md" data-alt="English README">README на русском</a><a href="https://github.com/gwair1989/ios-full-cycle-development/releases/latest" data-alt="GitHub release">Релиз на GitHub</a><a href="#top" data-alt="Back to top ↑">Наверх ↑</a></div></div></footer>
 <div id="notice" role="status" aria-live="polite"></div>
 <script>
 'use strict';
@@ -791,7 +791,7 @@ for (const id of ['task', 'design']) $(id).addEventListener('input', update);
 for (const row of $('directory').rows) {
   const skill = row.querySelector('code');
   const link = document.createElement('a');
-  link.href = 'https://github.com/gwair1989/ios-full-cycle-development/blob/v0.2.1/skills/' + skill.textContent + '/SKILL.md';
+  link.href = 'https://github.com/gwair1989/ios-full-cycle-development/blob/main/skills/' + skill.textContent + '/SKILL.md';
   skill.replaceWith(link);
   link.append(skill);
   const example = document.createElement('button');

@@ -6,6 +6,7 @@
   "prepare-ios-project": {
     "requires": ["_ios-full-cycle-shared"],
     "files": [
+      "references/sourcekit.md", "scripts/configure_sourcekit.py",
       "references/hosts.md", "references/documents.md", "references/ci.md", "references/codemagic.md",
       "references/localization.md", "references/ui-conventions.md", "references/ui-guard.md",
       "references/acceptance.md", "references/acceptance-project.md", "references/acceptance-tooling.md",
@@ -23,9 +24,9 @@
   },
   "figma-full-cycle": { "requires": ["ios-change"] },
   "figma-feature-spec": { "requires": ["_ios-full-cycle-shared", "swiftui-adaptive-layout"], "files": ["templates/SPEC.template.md"] },
-  "import-figma-assets": { "requires": ["_ios-full-cycle-shared"], "files": ["scripts/generate_xcode_imageset.zsh", "scripts/normalize_png_canvas.swift"] },
+  "import-figma-assets": { "requires": ["_ios-full-cycle-shared"], "files": ["references/image-set.md", "scripts/generate_xcode_imageset.zsh", "scripts/normalize_png_canvas.swift"] },
   "figma-design-compare": { "requires": ["_ios-full-cycle-shared", "swiftui-adaptive-layout"] },
-  "swiftui-adaptivity-check": { "requires": ["_ios-full-cycle-shared", "swiftui-adaptive-layout"] },
+  "swiftui-adaptivity-check": { "requires": ["_ios-full-cycle-shared", "swiftui-adaptive-layout"], "files": ["references/row-evidence.md"] },
   "swiftui-adaptive-layout": { "requires": [], "files": ["references/layout-rules.md"] },
   "swiftui-compact-layout": {
     "requires": [],
@@ -34,5 +35,5 @@
       "references/paywall-p2.md", "assets/LayoutFrameProbe.swift", "assets/TextFitProbe.swift"
     ]
   },
-  "device-usage": { "requires": [], "files": ["references/control.md", "scripts/capture-evidence.mjs", "LICENSE"] }
+  "device-usage": { "requires": [], "files": ["references/walkthrough.md", "references/control.md", "scripts/capture-evidence.mjs", "LICENSE"] }
 }

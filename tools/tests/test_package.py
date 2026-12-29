@@ -47,6 +47,14 @@ class PackageTests(unittest.TestCase):
             self.assertFalse(directory.is_symlink(), name)
             self.assertFalse(any(entry.is_symlink() for entry in directory.rglob("*")), name)
 
+    def test_codex_includes_complete_skill_instructions(self):
+        # Measured on explicit skill invocations with Codex CLI 0.180.0-alpha.5.1.
+        # The client reads the first 8,000 UTF-8 bytes, including frontmatter.
+        for entry in (ROOT / "skills").glob("*/SKILL.md"):
+            with self.subTest(skill=entry.parent.name):
+                self.assertLessEqual(len(entry.read_bytes()), 8000,
+                                     "Move detailed steps to a linked reference to avoid truncation")
+
     def test_template_covers_every_guard_and_review_rule_once(self):
         path = ROOT / "skills/ios-change/templates/PIPELINE.template.md"
         rows = re.findall(r"^\| ((?:LAY|COL)-\d{2}) ", path.read_text(), re.MULTILINE)

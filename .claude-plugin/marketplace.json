@@ -9,7 +9,7 @@
       "name": "ios-full-cycle-development",
       "source": "./",
       "description": "Prepare Swift projects, deliver and resume iOS changes from Figma, FigCraft or written requirements, and check implementation, layout and tests. Eleven independently callable skills.",
-      "version": "0.2.1"
+      "version": "0.2.2"
     }
   ],
   "metadata": {
