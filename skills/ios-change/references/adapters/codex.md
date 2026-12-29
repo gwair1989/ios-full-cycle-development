@@ -16,10 +16,10 @@ Maps the core capabilities (`../../SKILL.md`) onto Codex. `AGENTS.md` and the Co
 | Subagent explorer | collaboration role `explorer` |
 | Subagent worker | `default` for analysis, or `worker` with explicit file ownership |
 | Separate worktree only | Follow [workspace selection](../workspace-selection.md). For creation use `git worktree add` at the host's external location and attach it as directed by the host. Reuse an existing checkout without creating another. |
-| Show/set build defaults | read the project's effective settings and runner selection. With XcodeBuildMCP as the selected builder, inspect `session_show_defaults` before any scoped `session_set_defaults`. When that provider owns selection, pin the verified `simulatorId` and clear the name |
+| Show/set build defaults | read the project's effective settings and runner selection. With MobileBuildMCP as the selected builder, inspect `session_show_defaults` before any scoped `session_set_defaults`. When that provider owns selection, pin the verified `simulatorId` and clear the name |
 | Build / test / run | [Command order](../../../_ios-full-cycle-shared/references/xcode-capabilities.md#discovery) per operation. Follow explicit user instructions, project rules and suitable scripts or wrappers before MCP and direct system commands. |
 | Preview rendering | independently discover Apple `RenderPreview` or another rendering route; select and verify destination/configuration per shared Xcode capabilities |
-| Simulator UI input | independently discover observation/input/capture tools; XcodeBuildMCP's `snapshot_ui` uses `elementRef`, other providers follow their own schema |
+| Simulator UI input | independently discover observation/input/capture tools; MobileBuildMCP's `snapshot_ui` uses `elementRef`, other providers follow their own schema |
 | Debugging / profiling / localization | optional roles from discovery, activated only for the corresponding scoped work |
 | Physical iPhone control | bundled `device-usage` via its discovered name; Device Hub through available desktop Computer Use, with device CLI diagnostics per that skill; never pass physical IDs to simulator tools |
 | Figma read acquisition | `_get_metadata` once for the parent map; scoped `_get_design_context` as the primary child read; `_get_screenshot`, `_get_variable_defs`, optional `_get_code_connect_map` / `_get_motion_context` only for evidence gaps; `_download_assets` at stage 2. Find the actual server prefix with `tool_search` |
@@ -48,7 +48,7 @@ Roles come from `../capability-discovery.md`. Only the pinned identities are fix
 | 3, 7 | `app-architecture` | a discovered skill matching the documented or user-confirmed project architecture | implement the resolved architecture contract directly; unresolved → ask the user |
 | 7 | `test-authoring` | the stack's testing skill | the project's test conventions |
 | 8 | `code-review` | `swift-code-reviewer` | an available `gsd-code-review`, else a manual review pass |
-| 0, 2–8 | `build-run` | user-directed or project commands and wrappers | compatible Apple Xcode MCP or XcodeBuildMCP, then permitted direct CLI |
+| 0, 2–8 | `build-run` | user-directed or project commands and wrappers | compatible Apple Xcode MCP or MobileBuildMCP, then permitted direct CLI |
 
 The optional Xcode roles and fallback rules live in
 [capability discovery](../capability-discovery.md); apply

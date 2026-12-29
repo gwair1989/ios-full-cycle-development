@@ -103,7 +103,7 @@ def main():
               "depth_limited": depth_limited, "unreadable": unreadable,
               "tools": {name: shutil.which(name) for name in (
                   "xcodebuild", "xcrun", "swiftformat", "swiftlint", "xcbeautify", "python3",
-                  "git", "node", "npm", "openspec", "xcodebuildmcp", "mobilebuildmcp")}}
+                  "git", "node", "npm", "openspec", "mobilebuildmcp")}}
     report["git"] = git_preflight.inspect(root)
     report["macos"] = platform.mac_ver()[0] or None
     report["xcode"] = runner.tool_result(["xcodebuild", "-version"], root)
