@@ -1,6 +1,6 @@
 ---
 name: prepare-ios-project
-description: Prepare or upgrade an existing Swift iOS project for agent work in Codex or Claude Code with Xcode 27.3+. Use for project instructions, spec-driven development, reproducible build and test commands, and isolated verification.
+description: Prepare or upgrade an existing Swift iOS project for agent work in Codex or Claude Code with Xcode 27.3+. Use for project instructions, spec-driven development, reproducible build and test commands, local SourceKit-LSP setup and isolated verification.
 ---
 
 # Prepare an iOS project
@@ -24,7 +24,8 @@ For full preparation run `python3 "<shared-root>/scripts/probe.py" "<project-roo
 1. Establish the [project, toolchain and test plan](../_ios-full-cycle-shared/references/discovery.md) and [command for each operation](../_ios-full-cycle-shared/references/build-commands.md). Preserve signing and deployment settings.
 2. Record missing decisions in the engineering profile, including `git_workspace_mode` (default `auto`) and `git_commit_mode` (default `manual`). Reuse [the requirements workflow](../_ios-full-cycle-shared/references/workflows.md) and active changes. Recommend lightweight Markdown for a new setup.
 3. Prepare [README, AGENTS and CLAUDE](references/documents.md) with [maintenance rules](../_ios-full-cycle-shared/references/maintenance.md). Adapt the [change template](../_ios-full-cycle-shared/assets/project-workflow.md) for acceptance, review, rechecks and handoff. Keep one home per rule and project-local links that work without this package. Preserve external slash commands.
-4. Apply the relevant topics below. For instructions-only work document practices without installing tools. Keep product changes and audits within scope.
+4. For every local Xcode project, include [SourceKit-LSP setup](references/sourcekit.md) after the first successful build below. Reuse the selected container, scheme and DerivedData. SwiftPM-only packages need no buildServer.json.
+5. Apply the relevant topics below. For instructions-only work document practices without installing tools. Keep product changes and audits within scope.
 
 | When applicable | Module to use |
 | --- | --- |
@@ -39,6 +40,6 @@ For full preparation run `python3 "<shared-root>/scripts/probe.py" "<project-roo
 
 Follow project links from AGENTS for a representative change. Check architecture, acceptance coverage, conventions, UI policy and documentation impact separately from build results. For visible changes perform applicable checks, including bounded text sizing when required.
 
-Exercise actual bootstrap, build and required tests. Follow [verification](../_ios-full-cycle-shared/references/verification.md) for plan coverage, exit codes, logs and result bundles. Distinguish local checks from cloud runs. Report missing, failed, skipped or unverified checks.
+Exercise actual bootstrap, build and required tests. Follow [verification](../_ios-full-cycle-shared/references/verification.md) for plan coverage, exit codes, logs and result bundles. Verify semantic navigation separately and record any SourceKit-LSP gaps. Distinguish local checks from cloud runs. Report missing, failed, skipped or unverified checks.
 
 Review the final diff and rerun safety. Recheck stale results. Apply the selected commit mode at verified milestones and record inputs, evidence and commit outcome. Close a change only after acceptance and verification. Link the entry point, evidence and remaining gaps.
