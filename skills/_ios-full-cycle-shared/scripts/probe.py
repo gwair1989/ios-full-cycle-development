@@ -55,6 +55,7 @@ def main():
     ignored = {".git", ".agent-local", ".worktrees", "node_modules", "DerivedData", ".build", "Pods"}
     projects, internal_workspaces, docs, folders, schemes = [], [], [], [], []
     build_files, depth_limited, unreadable = [], [], []
+    local_tools = {"openspec": []}
     instruction_names = ("AGENTS.md", "AGENTS.override.md", "agent.md", "CLAUDE.md", "README.md")
     instructions = {name: instruction(root / name, root) for name in instruction_names}
     rule_names = {name.lower() for name in instruction_names if name != "README.md"}
@@ -68,6 +69,12 @@ def main():
             continue
         for entry in entries:
             if entry.name in ignored:
+                if entry.name == "node_modules":
+                    # Projects pin these CLIs locally, so PATH alone reports them as missing.
+                    for name, found in local_tools.items():
+                        binary = shutil.which(name, path=str(entry / ".bin"))
+                        if binary:
+                            found.append(str(Path(binary).relative_to(root)))
                 continue
             relative = str(entry.relative_to(root))
             if entry.name.lower() in rule_names:
@@ -100,10 +107,10 @@ def main():
               "internal_workspaces": internal_workspaces, "instruction_files": instructions,
               "build_files": build_files, "directories": folders, "context_files": docs[:120],
               "context_files_omitted": max(0, len(docs) - 120),
-              "depth_limited": depth_limited, "unreadable": unreadable,
+              "depth_limited": depth_limited, "unreadable": unreadable, "local_tools": local_tools,
               "tools": {name: shutil.which(name) for name in (
                   "xcodebuild", "xcrun", "swiftformat", "swiftlint", "xcbeautify", "python3",
-                  "git", "node", "npm", "openspec", "mobilebuildmcp")}}
+                  "git", "node", "npm", "openspec")}}
     report["git"] = git_preflight.inspect(root)
     report["macos"] = platform.mac_ver()[0] or None
     report["xcode"] = runner.tool_result(["xcodebuild", "-version"], root)

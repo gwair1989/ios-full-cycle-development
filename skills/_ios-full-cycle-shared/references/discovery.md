@@ -2,6 +2,8 @@
 
 Inspect applicable AGENTS, CLAUDE, imports, nested rules, README, engineering decisions, CI, scripts and locks in the selected checkout. Reuse the [probe](../scripts/probe.py) summary and Git inspection from full preparation when available. The summary keeps Git and instruction details and samples up to eight paths per inventory list. Check `*_omitted`, depth limits and unreadable paths. For incomplete lists inspect the relevant subtree or filter the default JSON by field. Even the default report limits `context_files` to 120. Build inputs, nested instructions and embedded workspaces are listed separately.
 
+In the probe, `tools` covers commands on PATH and `local_tools` lists executable OpenSpec copies in the project's `node_modules`. Prefer the project copy when one is listed. The probe does not check MCP servers, including those started with `npx`. Confirm them from the tools exposed in the current session.
+
 Check the selected Xcode version and build, macOS, Swift compiler and simulator SDK in the probe. For Xcode work require 27.3+ locally and on CI. The runner checks the numeric minimum in `doctor`, builds, dependency resolution and tests. Leave deployment minimum, `SWIFT_VERSION`, actor isolation, concurrency settings, package manifests and locks as the project defines them. An SDK version does not establish runtime availability.
 
 ## Diagnose the selected developer tools

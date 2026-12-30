@@ -104,6 +104,15 @@ def check_probe():
         source.write_text("// Staged user work.\n// Additional unstaged work.\n")
         (project / "node_modules").mkdir()
         (project / "node_modules/ignored.md").write_text("Ignored dependency context.\n")
+        package = project / "tools/openspec/node_modules/@fission-ai/openspec/bin/openspec.js"
+        package.parent.mkdir(parents=True)
+        package.write_text("#!/usr/bin/env node\nthrow new Error('The probe must not run project tools');\n")
+        package.chmod(0o755)
+        binary = project / "tools/openspec/node_modules/.bin/openspec"
+        binary.parent.mkdir()
+        binary.symlink_to("../@fission-ai/openspec/bin/openspec.js")
+        (project / "node_modules/.bin").mkdir()
+        (project / "node_modules/.bin/openspec").write_text("Not executable.\n")
         before = snapshot(project)
         index = (project / ".git/index").read_bytes()
         status = run(["git", "--no-optional-locks", "status", "--porcelain"], project)
@@ -130,9 +139,12 @@ def check_probe():
         require(report["shared_schemes"] == [str(scheme.relative_to(project))], "Scheme missing")
         require(report["instruction_files"]["CLAUDE.md"]["symlink"], "CLAUDE symlink not detected")
         require(not any("node_modules" in x for x in report["context_files"]), "Probe traversed dependencies")
+        require(report["local_tools"] == {"openspec": [str(binary.relative_to(project))]},
+                "Project-local OpenSpec was lost or a non-executable file was accepted")
+        require("mobilebuildmcp" not in report["tools"], "PATH cannot establish MCP server availability")
         summary = json.loads(run([sys.executable, str(ROOT / "scripts/probe.py"),
                                   str(project), "--summary"], project))
-        for key in ("git", "instruction_files", "unreadable", "tools", "xcode", "toolchain",
+        for key in ("git", "instruction_files", "unreadable", "tools", "local_tools", "xcode", "toolchain",
                     "swift_compiler", "simulator_sdk"):
             require(summary.get(key) == report.get(key), f"Summary changed {key} evidence")
         for key in ("build_files", "context_files", "containers", "shared_schemes", "directories",
